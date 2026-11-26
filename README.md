@@ -4,6 +4,8 @@
 
 Stealing the registrar login is no longer enough to drain users. Stealing one team key isn't either.
 
+![Frontline: the same domain serving the official release, then a hijacked one](docs/screens/landing.png)
+
 ## The problem
 
 Attackers keep draining DeFi users without touching the smart contracts. They take over the website instead:
@@ -40,18 +42,43 @@ sequenceDiagram
 4. **The wallet-side check.** On pinned domains, the extension holds every signing request (`eth_sendTransaction`, `personal_sign`, `eth_signTypedData_v4`, `wallet_sendCalls`, and similar). It resolves the approved release from X Layer at a pinned block, requiring two independent RPC operators (OKX and dRPC) to agree. It then hashes everything the page runs. On a match, the request goes through. On a mismatch, the tab is replaced by a block page with a link to the verified copy on DeWEB, which TapeKit serves byte-verified from chain.
 5. **Small circuits can be checked completely.** The checker evaluates the deployed netlist on every input (32 for 3 signers) and derives the rule from the truth table alone. It does not trust the compiler. So the wallet can tell users exactly what the release rule allows: *"After the delay: any 2 of 3 signers can approve. Before the delay: only all 3 together. A guardian veto always blocks."*
 
+## The app
+
+One web app for everyone involved, fully self-contained so it can be published to DeWEB through Frontline itself (no CDN, no remote fonts, no analytics; the only traffic is X Layer RPC).
+
+| | |
+|---|---|
+| **Check a site** (`/check`) | Anyone enters a domain or on-chain name. The seven verification steps tick off live as two RPC operators agree; then the approved release with every file hash, the rule in plain language, and who can change it. |
+| **Policy designer** (`/designer`) | Pick signers, threshold and fast path. The rule compiles to a TapeOut NAND circuit, is checked on every input, and animates live: flip an input and watch the signal travel through the gates. Export for the deploy script. |
+| **Console** (`/console/:name`) | For protocol teams: proposals with the exact bits the gate sends to `eval` (cross-checked against the chain), approve, revoke, veto and execute by role, countdowns on chain time; drop a build folder to propose a release with a diff against the live one; resumable uploads to DeWEB; policy view with an on-chain re-evaluation of every input; settings as proposals. |
+| **Docs** (`/docs`) | Setup with real costs, CLI, wallet integration, security model, addresses. |
+
+<table>
+  <tr>
+    <td><img src="docs/screens/check.png" alt="Site check: a verified trust report"></td>
+    <td><img src="docs/screens/proposal-dark.png" alt="A proposal, with the circuit evaluating its approvals"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screens/designer.png" alt="Policy designer with a live circuit"></td>
+    <td><img src="docs/screens/landing-dark.png" alt="Landing page, dark theme, hijacked scenario"></td>
+  </tr>
+</table>
+
+Built with React 19, TypeScript, Vite, Tailwind CSS 4, Radix primitives, Motion, wagmi and viem. Light and dark themes, keyboard accessible, reduced-motion aware, and scanned with axe against WCAG 2.1 AA on every main page in both themes.
+
 ## What is built and tested
 
 | Part | Where | Tested |
 |---|---|---|
 | Release-approval circuit compiler (TAP-02 NAND netlists) and exhaustive checker | [core/policy.mjs](core/policy.mjs), [core/netlist.mjs](core/netlist.mjs) | Matches the official TAP-02 vectors. Every policy up to 6 signers is equivalent to its spec on every input. Backdoored circuits are flagged. |
-| `FrontlineGate`, `FrontlineFactory` | [contracts/src](contracts/src) | 23 Foundry tests, including an exhaustive gate-vs-spec check, veto, expiry, signer rotation, EIP-712 offline approvals, and Merkle-gated uploads |
+| `FrontlineGate`, `FrontlineFactory` | [contracts/src](contracts/src) | 24 Foundry tests, including an exhaustive gate-vs-spec check, veto, expiry, signer rotation, EIP-712 offline approvals, and Merkle-gated uploads |
 | Against real X Layer contracts | [contracts/test/XLayerFork.t.sol](contracts/test/XLayerFork.t.sol) | Mainnet fork: creates a processor, tapes out the circuit, opens and activates the container, hands it to a gate. A release goes through the real `eval` (221k gas) and is uploaded to the real SiteRegistry; stolen keys can't write. The real `eval` matches the spec on all 32 inputs. |
 | Deploy script | [contracts/script/Deploy.s.sol](contracts/script/Deploy.s.sol) | Run end to end on a mainnet fork by `npm run demo` |
 | Verifier (2-operator agreement, pinned block, pinned SiteRegistry implementation) | [core/verify.mjs](core/verify.mjs), [core/rpc.mjs](core/rpc.mjs) | Unit tests; live reads against X Layer mainnet (OKX + dRPC) |
 | CLI: policy, check-circuit, build, propose, approve, veto, execute, upload, status, verify, watch | [cli/frontline.mjs](cli/frontline.mjs) | Driven end to end on the fork |
 | Watchtower (alert on, and optionally veto, release proposals that match no known build) | `frontline watch` | Vetoed a one-stolen-key release on the fork |
 | Browser extension (MV3) | [extension/src](extension/src) | 6 Playwright checks in real Chromium: honest site verifies and the swap reaches the wallet; hijacked site is blocked; a signing request fired before the verdict is refused |
+| Web app | [app](app) | 13 unit tests (including byte-identical releases from the browser and the CLI); 2 end-to-end flows in Chromium on the fork (a build folder becomes a verified release through propose, approve, delay, execute and upload; a guardian veto); 16 axe scans, WCAG 2.1 AA, light and dark |
 | Demo dApp + hijack simulator | [demo](demo) | Same origin, swap the bytes, as a registrar hijack does |
 
 ## Try it locally (5 minutes, no real funds)
@@ -68,15 +95,23 @@ npm run demo
 
 This forks X Layer mainnet with anvil and runs the real deploy script against the real TapeOut contracts (fresh throwaway keys, faked balances). It publishes DemoSwap v1 through propose, approve, a 48h wait, execute and upload, builds `extension/dist`, and serves DemoSwap on http://localhost:5273. Then:
 
-1. `chrome://extensions` → Developer mode → **Load unpacked** → `extension/dist`
-2. Open http://localhost:5273. A green "verified release v1" badge appears, and the swap reaches your wallet.
-3. Simulate the hijack (same domain, different bytes), then reload. Frontline replaces the tab before anything is signed:
+1. Open the app against the fork, in another terminal:
+
+```bash
+npm run app
+```
+
+   It runs on http://localhost:5180. On the fork, the wallet menu offers Alice, Bob, Carol and the guardian, impersonated by anvil, so you can play every role without keys.
+
+2. `chrome://extensions` → Developer mode → **Load unpacked** → `extension/dist`
+3. Open http://localhost:5273. A green "verified release v1" badge appears, and the swap reaches your wallet.
+4. Simulate the hijack (same domain, different bytes), then reload. Frontline replaces the tab before anything is signed:
 
 ```bash
 curl localhost:5274/hijack
 ```
 
-4. Put the honest site back:
+5. Put the honest site back:
 
 ```bash
 curl localhost:5274/restore
@@ -100,7 +135,15 @@ npm run test:fork
 CHROME_PATH="/path/to/chrome-for-testing" npm run test:e2e
 ```
 
-`test:e2e` needs `npm run demo` running in another terminal.
+```bash
+npm run app:test
+```
+
+```bash
+npm run app:e2e
+```
+
+`test:e2e` and `app:e2e` need `npm run demo` running in another terminal.
 
 ## Put a protocol on X Layer mainnet
 
@@ -166,7 +209,8 @@ node cli/frontline.mjs verify --name 1.2.N.tape --url https://app.mydex.xyz
 ## Repository
 
 ```
-core/        zero-dependency verifier shared by the CLI and the extension (+ Node-only release builder)
+app/         the web app: landing, site check, policy designer, console, docs
+core/        zero-dependency verifier and release builder shared by the app, CLI and extension
 contracts/   FrontlineGate, FrontlineFactory, TapeOut interfaces, tests, deploy script
 cli/         frontline CLI
 extension/   MV3 extension (src/ -> npm run build:ext -> dist/)
