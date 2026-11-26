@@ -10,3 +10,4 @@ deployments/fork.json
 app/dist/
 app/test-results/
 app/playwright-report/
+screenshots/
