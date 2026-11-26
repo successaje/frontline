@@ -16,7 +16,23 @@ export default defineConfig({
   },
   server: { port: 5180, strictPort: true, fs: { allow: ['..'] } },
   preview: { port: 5180, strictPort: true },
-  build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
+  build: {
+    target: 'es2022',
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // libraries change far less often than the app: give them their own long-cached chunks
+        advancedChunks: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
+            { name: 'web3', test: /node_modules[\\/](viem|wagmi|@wagmi|ox|abitype|@noble|@scure|@tanstack)[\\/]/ },
+            { name: 'ui', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils|radix-ui|@radix-ui|sonner|lucide-react)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
