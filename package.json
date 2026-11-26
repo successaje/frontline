@@ -16,7 +16,11 @@
     "demo": "node scripts/dev-fork.mjs --keep",
     "build:ext": "node scripts/build-extension.mjs",
     "build:ext:prod": "node scripts/build-extension.mjs --prod",
-    "fixtures": "node scripts/gen-sol-fixtures.mjs && cd contracts && forge build && cd .. && node scripts/gen-abi.mjs"
+    "fixtures": "node scripts/gen-sol-fixtures.mjs && cd contracts && forge build && cd .. && node scripts/gen-abi.mjs",
+    "app": "cd app && npm run dev",
+    "app:build": "cd app && npm run build",
+    "app:test": "cd app && npm run typecheck && npm test",
+    "app:e2e": "cd app && npm run e2e"
   },
   "dependencies": {
     "viem": "^2.58.7"
