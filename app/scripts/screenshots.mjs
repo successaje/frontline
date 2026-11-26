@@ -29,6 +29,17 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 for (const r of routes.length ? routes : ['/']) {
   await page.goto(base + r, { waitUntil: 'networkidle' })
   await page.waitForTimeout(wait)
+  if (flag('--full')) {
+    // reveal scroll-triggered sections, then return to the top
+    const h = await page.evaluate(() => document.body.scrollHeight)
+    for (let y = 0; y < h; y += 500) {
+      await page.evaluate((yy) => window.scrollTo(0, yy), y)
+      await page.waitForTimeout(120)
+    }
+    await page.waitForTimeout(700)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(300)
+  }
   const name = `${r.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'home'}${flag('--dark') ? '-dark' : ''}${flag('--mobile') ? '-mobile' : ''}.png`
   await page.screenshot({ path: `${out}/${name}`, fullPage: flag('--full') })
   console.log(`${out}/${name}`)
