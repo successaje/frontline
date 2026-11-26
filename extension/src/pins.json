@@ -1,0 +1,5 @@
+{
+  "note": "Production pins ship with the extension (TAP-10 §21: never fetched from a server). Each site maps an origin to the on-chain name whose circuit approves its releases. frontlineFactory is the FrontlineFactory address on X Layer mainnet.",
+  "frontlineFactory": null,
+  "sites": []
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frontline</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+<header>
+  <span class="brand">Frontline</span>
+  <span class="net" id="net"></span>
+</header>
+<section id="status" class="status">
+  <p class="state" id="state">Checking…</p>
+  <p class="sub" id="sub"></p>
+</section>
+<section id="details" hidden>
+  <dl>
+    <dt>On-chain name</dt><dd id="name"></dd>
+    <dt>Release</dt><dd id="release"></dd>
+    <dt>Release rule</dt><dd><ul id="rule" class="rule"></ul></dd>
+    <dt>Read from</dt><dd id="read"></dd>
+  </dl>
+</section>
+<footer>
+  <p class="muted">Frontline only checks sites that are pinned to an on-chain name. Pinned: <span id="pins"></span></p>
+</footer>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Frontline",
+  "short_name": "Frontline",
+  "version": "0.1.0",
+  "description": "Blocks wallet signing on DeFi sites whose code does not match the release their TapeOut circuit approved on X Layer.",
+  "key": "__PUBLIC_KEY__",
+  "minimum_chrome_version": "111",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "tabs", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["guard.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["observer.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "externally_connectable": { "matches": "__CONNECTABLE__" },
+  "action": { "default_popup": "popup.html", "default_title": "Frontline" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

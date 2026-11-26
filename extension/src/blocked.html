@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontline blocked this site</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="blocked">
+<main>
+  <p class="kicker">Frontline</p>
+  <h1>This site was changed. Nothing was signed.</h1>
+  <p class="lede" id="lede">The code served at this address does not match the release its team approved on chain. Frontline closed the page before your wallet could be asked to sign anything.</p>
+
+  <section class="panel">
+    <dl>
+      <dt>Site</dt><dd id="origin">—</dd>
+      <dt>Approved release</dt><dd id="release">—</dd>
+      <dt>Checked at</dt><dd id="where">—</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>What did not match</h2>
+    <ul id="violations" class="violations"></ul>
+  </section>
+
+  <section class="actions">
+    <a id="deweb" class="button primary" href="#" rel="noopener">Open the verified copy on DeWEB</a>
+    <button id="back" class="button" type="button">Close this tab</button>
+  </section>
+
+  <details class="risky">
+    <summary>I understand the risk and want to continue anyway</summary>
+    <p>Only do this if the team has told you, through a channel other than this website, that a new release is on its way. Signing on a hijacked page can drain your wallet.</p>
+    <button id="proceed" class="button danger" type="button">Continue to the site for 10 minutes</button>
+  </details>
+</main>
+<script src="blocked.js"></script>
+</body>
+</html>
