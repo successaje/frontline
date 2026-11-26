@@ -14,7 +14,8 @@ import { EXPLORER } from '@/config/network'
 import { CircuitDiagram } from '@/features/circuit/circuit-diagram'
 import { inputLabels } from '@/features/circuit/circuit-panels'
 import { StatusBadge, TimeAgo, signerName } from '@/features/gate/components'
-import { useGateWrite } from '@/features/gate/hooks'
+import { useGateWrite, useReleases } from '@/features/gate/hooks'
+import { useReleaseHealth } from '@/features/gate/release-health'
 import { output } from '@/lib/circuit'
 import { absoluteTime, formatDuration } from '@/lib/format'
 import { EXECUTION_WINDOW, decodeAction, describeAction, isOpen, type Action } from '@/lib/proposals'
@@ -141,6 +142,10 @@ export default function ProposalPage() {
     const v = typeof next === 'function' ? next(whatIf) : next
     setWhatIfState(v ? { key: realKey, bits: v } : null)
   }
+
+  const releases = useReleases(c.gate, c.state)
+  const live = releases.data?.find((r) => r.current)
+  const liveHealth = useReleaseHealth(c.state.container, live?.version, live?.manifestSha256)
 
   const onChain = useReadContract({
     address: c.gate,
@@ -357,7 +362,11 @@ export default function ProposalPage() {
             </Reveal>
           )}
 
-          {action.kind === 'release' && p.info.status === 'executed' && (
+          {action.kind === 'release' &&
+            p.info.status === 'executed' &&
+            live?.version === action.version &&
+            !liveHealth.loading &&
+            liveHealth.done < liveHealth.total + (liveHealth.missingManifest ? 1 : 0) && (
             <Reveal delay={0.06}>
               <Card className="p-5">
                 <p className="text-[13.5px] font-medium">Release v{action.version} is approved</p>
