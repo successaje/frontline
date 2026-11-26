@@ -1,15 +1,15 @@
 // Serves DemoSwap on one origin. A control port flips what that same origin serves, to simulate
 // a registrar/DNS hijack: same domain, same look, different bytes.
-//   node demo/server.mjs [--port 5173] [--control 5174]
-//   curl localhost:5174/hijack   |   curl localhost:5174/restore
+//   node demo/server.mjs [--port 5273] [--control 5274]
+//   curl localhost:5274/hijack   |   curl localhost:5274/restore
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
-const port = Number(arg('port', 5173));
-const control = Number(arg('control', 5174));
+const port = Number(arg('port', 5273));
+const control = Number(arg('control', 5274));
 const here = fileURLToPath(new URL('.', import.meta.url));
 let mode = process.argv.includes('--hijacked') ? 'hijacked' : 'site';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -32,11 +32,11 @@ createServer(async (req, res) => {
     }
     res.writeHead(404).end('not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`DemoSwap on http://localhost:${port} (serving ${mode})`));
+}).listen({ port, host: '::', ipv6Only: false }, () => console.log(`DemoSwap on http://localhost:${port} (serving ${mode})`));
 
 createServer((req, res) => {
   if (req.url === '/hijack') mode = 'hijacked';
   else if (req.url === '/restore') mode = 'site';
   res.writeHead(200, { 'content-type': 'text/plain' }).end(`serving ${mode}\n`);
   console.log(`now serving ${mode}`);
-}).listen(control, '127.0.0.1', () => console.log(`control on http://localhost:${control}/hijack | /restore`));
+}).listen({ port: control, host: '::', ipv6Only: false }, () => console.log(`control on http://localhost:${control}/hijack | /restore`));

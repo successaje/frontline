@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXT = resolve(ROOT, 'extension/dist');
 const ID = readFileSync(resolve(ROOT, 'extension/src/extension-id.txt'), 'utf8').trim();
-const SITE = 'http://localhost:5173/';
-const control = (m) => fetch(`http://localhost:5174/${m}`).then((r) => r.text());
+const SITE = 'http://localhost:5273/';
+const control = (m) => fetch(`http://localhost:5274/${m}`).then((r) => r.text());
 
 // A minimal EIP-1193 wallet that records what it was asked to sign.
 const STUB_WALLET = () => {
@@ -145,7 +145,7 @@ try {
     // the popup reads the active tab; open it as a page and point it at the DemoSwap tab
     await popup.goto(`chrome-extension://${ID}/popup.html`);
     const status = await sw.evaluate(async () => {
-      const [t] = await chrome.tabs.query({ url: 'http://localhost:5173/*' });
+      const [t] = await chrome.tabs.query({ url: 'http://localhost:5273/*' });
       return t && t.id;
     });
     const s = await popup.evaluate((tabId) => chrome.runtime.sendMessage({ type: 'popup', tabId }), status);

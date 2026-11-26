@@ -66,20 +66,20 @@ npm install
 npm run demo
 ```
 
-This forks X Layer mainnet with anvil and runs the real deploy script against the real TapeOut contracts (fresh throwaway keys, faked balances). It publishes DemoSwap v1 through propose, approve, a 48h wait, execute and upload, builds `extension/dist`, and serves DemoSwap on http://localhost:5173. Then:
+This forks X Layer mainnet with anvil and runs the real deploy script against the real TapeOut contracts (fresh throwaway keys, faked balances). It publishes DemoSwap v1 through propose, approve, a 48h wait, execute and upload, builds `extension/dist`, and serves DemoSwap on http://localhost:5273. Then:
 
 1. `chrome://extensions` → Developer mode → **Load unpacked** → `extension/dist`
-2. Open http://localhost:5173. A green "verified release v1" badge appears, and the swap reaches your wallet.
+2. Open http://localhost:5273. A green "verified release v1" badge appears, and the swap reaches your wallet.
 3. Simulate the hijack (same domain, different bytes), then reload. Frontline replaces the tab before anything is signed:
 
 ```bash
-curl localhost:5174/hijack
+curl localhost:5274/hijack
 ```
 
 4. Put the honest site back:
 
 ```bash
-curl localhost:5174/restore
+curl localhost:5274/restore
 ```
 
 Tests:

@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, appendFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,15 +23,15 @@ async function connectAs(page: Page, who: string) {
 }
 
 test('a release goes from a build folder to verified, through the circuit', async ({ page }) => {
-  // a new build: same app, one stylesheet changed
+  // a version bump with identical files: the demo site keeps verifying, and only the new
+  // manifest needs uploading because every file is already in the container
   const dir = mkdtempSync(join(tmpdir(), 'frontline-build-'))
   cpSync(join(DEMO, 'site'), dir, { recursive: true })
-  appendFileSync(join(dir, 'assets/style.7c1e04.css'), `\n/* build ${Date.now()} */\n`)
 
   await page.goto(`${GATE}/releases/new`)
   await connectAs(page, 'Alice')
   await page.locator('input[type=file]').setInputFiles(dir)
-  await expect(page.getByText('1 changed')).toBeVisible()
+  await expect(page.getByText('0 changed')).toBeVisible()
   const version = await page.getByLabel('Version').inputValue()
   await page.getByRole('button', { name: `Propose release v${version}` }).click()
   await expect(page.getByRole('heading', { name: `Release v${version} proposed` })).toBeVisible()
@@ -57,11 +57,12 @@ test('a release goes from a build folder to verified, through the circuit', asyn
 
   // upload the approved bytes to DeWEB (the build is still in this browser)
   await page.goto(`${GATE}/releases`)
+  await expect(page.getByRole('button', { name: 'Upload 1 chunk in 1 transaction' })).toBeVisible()
   await page.getByRole('button', { name: /^Upload \d+ chunk/ }).click()
   await expect(page.getByText('Complete')).toBeVisible({ timeout: 60_000 })
 
   // the public check now reports the new release
-  await page.goto('/check/localhost%3A5173')
+  await page.goto('/check/localhost%3A5273')
   await expect(page.getByText('Protected by Frontline')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(`v${version}`, { exact: true }).first()).toBeVisible()
   rmSync(dir, { recursive: true, force: true })

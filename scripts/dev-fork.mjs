@@ -2,7 +2,7 @@
 //   1. start anvil forking X Layer
 //   2. run contracts/script/Deploy.s.sol: Frontline processor, policy circuit, container, gate
 //   3. build DemoSwap v1, propose -> approve -> wait out the delay -> execute -> upload, all via the CLI
-//   4. write extension/dev-config.json so the extension pins http://localhost:5173 to the new name
+//   4. write extension/dev-config.json so the extension pins http://localhost:5273 to the new name
 // Usage: node scripts/dev-fork.mjs [--keep]   (--keep leaves anvil running in the foreground)
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -16,7 +16,7 @@ const RPC = 'http://127.0.0.1:8545';
 const FORK = process.env.XLAYER_RPC || 'https://rpc.xlayer.tech';
 const BEM = '0x60e62Efa9405d6873C5deaBD4E6CC91c25363952';
 const BEM_BALANCE_SLOT = 5n; // mapping(address => uint256) base slot, found with forge-std stdStorage
-const ORIGIN = 'http://localhost:5173';
+const ORIGIN = 'http://localhost:5273';
 
 // Fresh throwaway keys for this fork only. (anvil's well-known default keys are public, and on
 // X Layer mainnet account #0 even carries delegated code, which breaks ERC-1155 receipts.)
@@ -107,8 +107,8 @@ if (process.argv.includes('--keep')) {
 Ready. anvil (X Layer fork) on 127.0.0.1:8545, DemoSwap on ${ORIGIN}.
   1. chrome://extensions -> Developer mode -> Load unpacked -> extension/dist
   2. open ${ORIGIN}                         -> green "verified release v1" badge
-  3. curl localhost:5174/hijack                     -> reload: Frontline blocks the tab
-  4. curl localhost:5174/restore
+  3. curl localhost:5274/hijack                     -> reload: Frontline blocks the tab
+  4. curl localhost:5274/restore
   CLI: node cli/frontline.mjs verify --network fork --name ${dep.name} --url ${ORIGIN}
 Ctrl-C stops everything.`);
   await new Promise(() => {});
