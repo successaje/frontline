@@ -94,15 +94,27 @@ async function readPolicy(rpc, pinned, cpu, id) {
   return { cpu, id, nIn: Number(nIn), nOut: Number(nOut), nState: Number(nState), gateCount: Number(gateCount), ...policyCache.get(key) };
 }
 
+export const RESOLVE_STEPS = Object.freeze([
+  { id: 'pin', label: 'Pin a block that independent operators agree on' },
+  { id: 'circuit', label: 'Resolve the on-chain name to its circuit' },
+  { id: 'gate', label: 'Confirm a Frontline gate holds the circuit' },
+  { id: 'store', label: 'Check the DeWEB site store is the audited version' },
+  { id: 'release', label: 'Read the release the circuit approved' },
+  { id: 'policy', label: 'Check the release rule on every input' },
+  { id: 'manifest', label: 'Match the manifest against its approved hash' },
+]);
+
 /**
  * Resolve an on-chain name to the release its circuit approved.
+ * `onStep(id, detail)` is called as each step in RESOLVE_STEPS completes.
  * Throws ChainError with a status code when the site is not Frontline-governed or anything fails closed.
  */
-export async function resolveRelease(rpc, net, nameInput) {
+export async function resolveRelease(rpc, net, nameInput, { onStep = () => {} } = {}) {
   const name = parseName(nameInput, net);
   if (!name) fail('bad-name', `not an X Layer on-chain name: ${nameInput}`);
   if (!net.frontlineFactory) fail('not-configured', 'no FrontlineFactory is pinned for this network');
   const pinned = await rpc.pin();
+  onStep('pin', { block: pinned.number, operators: rpc.operators });
 
   const [count] = await callDecode(rpc, pinned, net.tapeFactory, SEL.cpuCount, [], [], ['uint256']);
   if (BigInt(name.cpuIndex) >= count) fail('no-such-cpu', `processor ${name.cpuIndex} does not exist`);
@@ -111,6 +123,7 @@ export async function resolveRelease(rpc, net, nameInput) {
   const owner = await tryCall(rpc, pinned, cpu, SEL.ownerOf, ['uint256'], [name.id], ['address']);
   if (!owner) fail('no-such-token', `circuit #${name.id} does not exist on processor ${name.cpuIndex}`);
   const holder = owner[0];
+  onStep('circuit', { cpu, id: name.id.toString(), container });
 
   // the holder must be a genuine Frontline gate, governing exactly this circuit
   const [isGate] = await callDecode(rpc, pinned, net.frontlineFactory, SEL.isGate, ['address'], [holder], ['bool']);
@@ -124,11 +137,13 @@ export async function resolveRelease(rpc, net, nameInput) {
   ]);
   if (!governed || !sameAddr(idCpu, cpu) || idId !== name.id || !sameAddr(gContainer, container))
     fail('not-governed', 'gate does not govern this circuit');
+  onStep('gate', { gate });
 
   // the site store must still run an implementation this client accepts (fail closed)
   const slot = await rpc.storageAt(net.siteRegistry, IMPL_SLOT, pinned);
   const impl = '0x' + slot.slice(-40);
   if (!net.siteRegistryImpls.some((a) => sameAddr(a, impl))) fail('store-changed', `SiteRegistry implementation ${impl} is not pinned`);
+  onStep('store', { implementation: impl });
 
   const cur = await tryCall(rpc, pinned, gate, SEL.currentRelease, [], [], [
     'uint256',
@@ -140,6 +155,7 @@ export async function resolveRelease(rpc, net, nameInput) {
   ]);
   if (!cur) fail('no-release', `${name.canonical} has no approved release yet`);
   const [index, version, manifestSha256, uploadRoot, approvedAt, proposalId] = cur;
+  onStep('release', { version: Number(version), proposalId: Number(proposalId) });
 
   const [[policyCpu], [policyId], [signers], [delay]] = await Promise.all([
     callDecode(rpc, pinned, gate, SEL.policyCpu, [], [], ['address']),
@@ -149,6 +165,7 @@ export async function resolveRelease(rpc, net, nameInput) {
   ]);
   const policy = await readPolicy(rpc, pinned, policyCpu, policyId);
   if (policy.nIn !== signers.length + 2) policy.summary.push('WARNING: the policy circuit does not match the signer count.');
+  onStep('policy', { checked: policy.checked, gates: policy.gateCount });
 
   const path = `${RELEASE_DIR}${version}.json`;
   const file = await readFile(rpc, pinned, net.siteRegistry, container, path);
@@ -163,6 +180,7 @@ export async function resolveRelease(rpc, net, nameInput) {
     fail('manifest-mismatch', 'manifest is not valid JSON');
   }
   if (manifest.frontline !== 1 || BigInt(manifest.version) !== version) fail('manifest-mismatch', 'manifest version mismatch');
+  onStep('manifest', { sha256: manifestSha256, files: Object.keys(manifest.files || {}).length });
 
   return {
     name: name.canonical,
