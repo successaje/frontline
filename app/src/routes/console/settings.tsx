@@ -13,6 +13,30 @@ import { encodeGateCall, useGateWrite } from '@/features/gate/hooks'
 import { formatDuration } from '@/lib/format'
 import { useConsole } from './layout'
 
+function ProposeButton({
+  label,
+  disabled,
+  reason,
+  pending,
+  onClick,
+}: {
+  label: string
+  disabled?: boolean
+  reason: string | null
+  pending: string | null
+  onClick: () => void
+}) {
+  return (
+    <Tooltip content={reason}>
+      <span className="ml-auto">
+        <Button size="sm" disabled={!!reason || disabled} loading={pending === label} onClick={onClick}>
+          <Send /> Propose
+        </Button>
+      </span>
+    </Tooltip>
+  )
+}
+
 function Section({ title, description, children, footer }: { title: string; description: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
     <Reveal>
@@ -48,16 +72,6 @@ export default function Settings() {
   const signersChanged = signers.some((s, i) => s.toLowerCase() !== c.state.signers[i]?.toLowerCase())
 
   const disabledReason = c.role.address ? (canPropose ? null : 'Only signers can propose changes.') : 'Connect a signer wallet.'
-  const ProposeButton = ({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) => (
-    <Tooltip content={disabledReason}>
-      <span className="ml-auto">
-        <Button size="sm" disabled={!canPropose || disabled} loading={pending === label} onClick={onClick}>
-          <Send /> Propose
-        </Button>
-      </span>
-    </Tooltip>
-  )
-
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex gap-3 rounded-xl border border-brand-line bg-brand-soft p-4 text-[13.5px]">
@@ -74,7 +88,7 @@ export default function Settings() {
         footer={
           <>
             <span>Rotating signers cancels every open proposal.</span>
-            <ProposeButton label="Change signers" disabled={!signersValid || !signersChanged} onClick={() => propose('Change signers', 'setSigners', [signers as Address[]])} />
+            <ProposeButton label="Change signers" reason={disabledReason} pending={pending} disabled={!signersValid || !signersChanged} onClick={() => propose('Change signers', 'setSigners', [signers as Address[]])} />
           </>
         }
       >
@@ -90,7 +104,7 @@ export default function Settings() {
       <Section
         title="Delay"
         description="How long a proposal waits before the circuit sees ‘delay passed’. Your guardian reviews during this window."
-        footer={<ProposeButton label="Change delay" disabled={!!delayError || delaySec === c.state.delay} onClick={() => propose('Change delay', 'setDelay', [delaySec])} />}
+        footer={<ProposeButton label="Change delay" reason={disabledReason} pending={pending} disabled={!!delayError || delaySec === c.state.delay} onClick={() => propose('Change delay', 'setDelay', [delaySec])} />}
       >
         <Field label="Hours" htmlFor="delay" hint={delayError ? undefined : `= ${formatDuration(delaySec)}`} error={delayError}>
           <Input id="delay" type="number" min={0} max={720} value={delayHours} onChange={(e) => setDelayHours(e.target.value)} className="max-w-40 font-mono" />

@@ -1,6 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useRef } from 'react'
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /** − value + with an animated digit; arrow keys work on the group. */
@@ -19,11 +19,11 @@ export function NumberStepper({
   label: string
   className?: string
 }) {
-  const dir = useRef(1)
+  const [dir, setDir] = useState(1)
   const set = (v: number) => {
     const next = Math.max(min, Math.min(max, v))
     if (next === value) return
-    dir.current = next > value ? 1 : -1
+    setDir(next > value ? 1 : -1)
     onChange(next)
   }
   const btn =
@@ -54,13 +54,13 @@ export function NumberStepper({
         <Minus />
       </button>
       <span className="relative flex h-full w-11 items-center justify-center overflow-hidden font-mono text-[15px] font-medium tabular">
-        <AnimatePresence initial={false} mode="popLayout" custom={dir.current}>
+        <AnimatePresence initial={false} mode="popLayout" custom={dir}>
           <motion.span
             key={value}
-            custom={dir.current}
-            initial={{ y: dir.current * 14, opacity: 0 }}
+            custom={dir}
+            initial={{ y: dir * 14, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: dir.current * -14, opacity: 0 }}
+            exit={{ y: dir * -14, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 520, damping: 36 }}
           >
             {value}

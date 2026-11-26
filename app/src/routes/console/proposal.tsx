@@ -1,6 +1,6 @@
 import { ArrowLeft, Ban, Check, CircleCheck, CircleDot, Clock, Code2, Gavel, Play, Undo2, Upload, X } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useReadContract } from 'wagmi'
 import { WalletButton } from '@/components/layout/wallet'
@@ -133,8 +133,14 @@ export default function ProposalPage() {
   const { send, pending } = useGateWrite(c.gate)
   const [confirm, setConfirm] = useState<'veto' | 'execute' | null>(null)
   const labels = useMemo(() => inputLabels(c.state.signers.map((_, i) => signerName(i))), [c.state.signers])
-  const [whatIf, setWhatIf] = useState<number[] | null>(null)
-  useEffect(() => setWhatIf(null), [p?.info.bits.join()])
+  // what-if inputs are dropped as soon as the proposal's real inputs change
+  const [whatIfState, setWhatIfState] = useState<{ key: string; bits: number[] } | null>(null)
+  const realKey = p?.info.bits.join() ?? ''
+  const whatIf = whatIfState?.key === realKey ? whatIfState.bits : null
+  const setWhatIf = (next: number[] | null | ((cur: number[] | null) => number[] | null)) => {
+    const v = typeof next === 'function' ? next(whatIf) : next
+    setWhatIfState(v ? { key: realKey, bits: v } : null)
+  }
 
   const onChain = useReadContract({
     address: c.gate,

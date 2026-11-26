@@ -1,7 +1,7 @@
 import { compilePolicy, describe } from '@core/policy.mjs'
 import { bytesToHex } from '@core/netlist.mjs'
 import { Download, FileCode2, RotateCcw, Share2, Terminal } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/layout/page-header'
@@ -44,11 +44,13 @@ export default function DesignerPage() {
   const report = useReport(circuit)
   const labels = useMemo(() => inputLabels(defaultSignerNames(n)), [n])
 
-  const [inputs, setInputs] = useState<number[]>(() => Array(n + 2).fill(0))
-  useEffect(() => {
-    // a fresh scenario whenever the shape changes: the first k signers approve, delay passed
-    setInputs([...Array.from({ length: n }, (_, i) => (i < k ? 1 : 0)), 1, 0])
-  }, [n, k])
+  // a fresh scenario whenever the shape changes: the first k signers approve, delay passed
+  const passing = () => [...Array.from({ length: n }, (_, i) => (i < k ? 1 : 0)), 1, 0]
+  const shape = `${n}:${k}`
+  const [scenario, setScenario] = useState(() => ({ shape, inputs: passing() }))
+  const inputs = scenario.shape === shape ? scenario.inputs : passing()
+  const setInputs = (v: number[] | ((prev: number[]) => number[])) =>
+    setScenario({ shape, inputs: typeof v === 'function' ? v(inputs) : v })
   const toggle = (i: number) => setInputs((v) => v.map((b, j) => (j === i ? 1 - b : b)))
 
   const hex = bytesToHex(compiled.netlist)
@@ -187,7 +189,7 @@ export default function DesignerPage() {
                 description="Flip an input and watch the signal travel through the gates."
                 action={
                   <Tooltip content="Reset to a passing scenario">
-                    <Button variant="ghost" size="icon-sm" aria-label="Reset inputs" onClick={() => setInputs([...Array.from({ length: n }, (_, i) => (i < k ? 1 : 0)), 1, 0])}>
+                    <Button variant="ghost" size="icon-sm" aria-label="Reset inputs" onClick={() => setInputs(passing())}>
                       <RotateCcw />
                     </Button>
                   </Tooltip>

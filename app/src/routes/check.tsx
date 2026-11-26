@@ -18,7 +18,6 @@ function SearchBox({ initial = '', autoFocus }: { initial?: string; autoFocus?: 
   const [q, setQ] = useState(initial)
   const navigate = useNavigate()
   const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => setQ(initial), [initial])
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
@@ -333,7 +332,7 @@ export default function CheckPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <SearchBox initial={q} autoFocus={!q} />
+            <SearchBox key={q} initial={q} autoFocus={!q} />
             <div className="mt-4">{!q && <PinnedChips />}</div>
             {IS_FORK && !q && (
               <p className="mt-6 text-center text-[12.5px] text-fg-subtle">Reading a local fork of X Layer mainnet.</p>

@@ -58,42 +58,40 @@ export default function NewRelease() {
   const { send, pending } = useGateWrite(c.gate)
 
   const [files, setFiles] = useState<PickedFile[] | null>(null)
-  const [bundle, setBundle] = useState<Bundle | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [version, setVersion] = useState(1)
-  const [name, setName] = useState(c.label)
-  const [origins, setOrigins] = useState(pin?.origin ?? '')
+  const [built, setBuilt] = useState<{ key: string; bundle: Bundle } | null>(null)
   const [proposedId, setProposedId] = useState<number | null>(null)
 
+  // editable fields default to the live release's values until someone edits them
   const latest = releases.data?.reduce((m, r) => Math.max(m, r.version), 0) ?? 0
-  useEffect(() => setVersion(latest + 1), [latest])
-  useEffect(() => {
-    if (currentManifest.data) {
-      setName(currentManifest.data.name)
-      setOrigins(currentManifest.data.origins.join(', '))
-    }
-  }, [currentManifest.data])
+  const [versionEdit, setVersion] = useState<number | null>(null)
+  const [nameEdit, setName] = useState<string | null>(null)
+  const [originsEdit, setOrigins] = useState<string | null>(null)
+  const version = versionEdit ?? latest + 1
+  const name = nameEdit ?? currentManifest.data?.name ?? c.label
+  const origins = originsEdit ?? currentManifest.data?.origins.join(', ') ?? pin?.origin ?? ''
 
   // rebuild whenever the inputs that shape the manifest change
+  const originList = origins.split(',').map((o) => o.trim()).filter(Boolean)
+  const key = files ? `${files.length}:${name}:${version}:${originList.join()}` : ''
   useEffect(() => {
     if (!files) return
     let live = true
-    setBusy(true)
-    makeBundle(files, { name, version, origins: origins.split(',').map((o) => o.trim()).filter(Boolean) })
-      .then((b) => live && setBundle(b))
+    makeBundle(files, { name, version, origins: originList })
+      .then((b) => live && setBuilt({ key, bundle: b }))
       .catch((e) => {
         if (!live) return
         toast.error('Could not build a release from this folder', { description: (e as Error).message })
         setFiles(null)
-        setBundle(null)
       })
-      .finally(() => live && setBusy(false))
     return () => {
       live = false
     }
-  }, [files, name, version, origins])
-
-  const step = proposedId !== null ? 3 : bundle ? 1 : 0
+    // originList is derived from `origins`, already covered by `key`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, key])
+  const bundle = files && built?.key === key ? built.bundle : files ? (built?.bundle ?? null) : null
+  const busy = !!files && built?.key !== key
+  const step = proposedId !== null ? 3 : bundle && files ? 1 : 0
   const diff = useMemo(() => (bundle ? diffManifests(currentManifest.data, bundle.manifest) : null), [bundle, currentManifest.data])
   const external = useMemo(() => (bundle ? externalRefs(bundle.files) : []), [bundle])
   const versionError = version <= latest ? `Must be above v${latest}, the latest approved release.` : null
@@ -152,7 +150,7 @@ export default function NewRelease() {
                 title="What changes"
                 description={current ? `Compared with the live release, v${current.version}.` : 'The first release of this gate.'}
                 action={
-                  <Button variant="ghost" size="xs" onClick={() => { setFiles(null); setBundle(null) }}>
+                  <Button variant="ghost" size="xs" onClick={() => { setFiles(null); setBuilt(null) }}>
                     <RotateCcw /> Other folder
                   </Button>
                 }
