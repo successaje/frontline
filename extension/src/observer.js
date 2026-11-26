@@ -130,12 +130,19 @@
     const root = host.attachShadow({ mode: 'closed' });
     root.innerHTML = `<style>
       :host{all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483647}
-      div{font:500 12px/1.35 system-ui,-apple-system,sans-serif;color:#0b3d1e;background:#e6f6ec;border:1px solid #9fd5b2;
-        border-radius:10px;padding:8px 11px;box-shadow:0 4px 18px rgba(0,0,0,.12);transition:opacity .4s}
-      b{font-weight:650} span{color:#2f6b45}
-    </style><div><b>✓ Frontline</b> verified release v${Number(v.version)} <span>· ${String(v.name).replace(/[<>&"]/g, '')}</span></div>`;
+      div{display:flex;align-items:center;gap:8px;font:500 12.5px/1.3 Geist,ui-sans-serif,system-ui,-apple-system,sans-serif;
+        color:oklch(0.35 0.1 152);background:oklch(0.97 0.035 152);border:1px solid oklch(0.84 0.09 152);border-radius:12px;
+        padding:8px 12px 8px 8px;box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 28px -10px rgb(0 0 0/.25);
+        animation:in .45s cubic-bezier(.16,1,.3,1) both;transition:opacity .4s,transform .4s}
+      @media (prefers-color-scheme:dark){div{color:oklch(0.85 0.12 152);background:oklch(0.24 0.05 152);border-color:oklch(0.42 0.09 152)}}
+      i{display:flex;width:22px;height:22px;border-radius:7px;background:oklch(0.55 0.14 152);color:#fff;align-items:center;justify-content:center}
+      svg{width:13px;height:13px}
+      b{font-weight:650} span{opacity:.75;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+      @keyframes in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion:reduce){div{animation:none}}
+    </style><div role="status"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i><b>Frontline</b> verified release v${Number(v.version)} <span>${String(v.name).replace(/[<>&"]/g, '')}</span></div>`;
     document.documentElement.appendChild(host);
-    setTimeout(() => (root.querySelector('div').style.opacity = '0'), 3500);
-    setTimeout(() => host.remove(), 4200);
+    setTimeout(() => { const d = root.querySelector('div'); d.style.opacity = '0'; d.style.transform = 'translateY(6px)'; }, 3800);
+    setTimeout(() => host.remove(), 4400);
   }
 })();

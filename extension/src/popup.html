@@ -7,24 +7,30 @@
 </head>
 <body class="popup">
 <header>
-  <span class="brand">Frontline</span>
-  <span class="net" id="net"></span>
+  <span class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--brand)" d="M8 4.5h16A1.5 1.5 0 0 1 25.5 6v8.5a9.5 9.5 0 0 1-19 0V6A1.5 1.5 0 0 1 8 4.5z"/><circle fill="var(--brand)" cx="16" cy="27.6" r="2.1"/><path fill="none" stroke="var(--brand-fg)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="m11.4 13.4 3.2 3.2 6-6.3"/></svg>
+    Frontline
+  </span>
+  <span class="chip" id="net"></span>
 </header>
-<section id="status" class="status">
-  <p class="state" id="state">Checking…</p>
-  <p class="sub" id="sub"></p>
-</section>
-<section id="details" hidden>
-  <dl>
-    <dt>On-chain name</dt><dd id="name"></dd>
-    <dt>Release</dt><dd id="release"></dd>
-    <dt>Release rule</dt><dd><ul id="rule" class="rule"></ul></dd>
-    <dt>Read from</dt><dd id="read"></dd>
-  </dl>
-</section>
-<footer>
-  <p class="muted">Frontline only checks sites that are pinned to an on-chain name. Pinned: <span id="pins"></span></p>
-</footer>
+<main>
+  <section id="status" class="status muted-state" aria-live="polite">
+    <span class="state-icon" id="icon"></span>
+    <div>
+      <h1 class="status-title" id="state">Checking…</h1>
+      <p id="sub"></p>
+    </div>
+  </section>
+  <section id="details" class="card" hidden>
+    <dl>
+      <dt>Name</dt><dd class="mono" id="name"></dd>
+      <dt>Release</dt><dd id="release"></dd>
+      <dt>Read from</dt><dd id="read"></dd>
+    </dl>
+    <ul class="rule" id="rule" aria-label="Release rule"></ul>
+  </section>
+</main>
+<footer>Checks pinned sites only. Pinned: <span id="pins"></span></footer>
 <script src="popup.js"></script>
 </body>
 </html>

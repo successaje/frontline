@@ -33,6 +33,13 @@ writeFileSync(resolve(DIST, 'manifest.json'), JSON.stringify(manifest, null, 2))
 for (const f of ['background.js', 'observer.js', 'blocked.html', 'blocked.js', 'popup.html', 'popup.js', 'ui.css', 'pins.json']) copyFileSync(resolve(SRC, f), resolve(DIST, f));
 writeFileSync(resolve(DIST, 'guard.js'), readFileSync(resolve(SRC, 'guard.js'), 'utf8').replace('__EXTENSION_ID__', id));
 if (dev) copyFileSync(resolve(SRC, 'dev-config.json'), resolve(DIST, 'dev-config.json'));
+mkdirSync(resolve(DIST, 'fonts'), { recursive: true });
+for (const [from, to] of [
+  ['app/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2', 'geist.woff2'],
+  ['app/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2', 'geist-mono.woff2'],
+]) {
+  if (existsSync(resolve(ROOT, from))) copyFileSync(resolve(ROOT, from), resolve(DIST, 'fonts', to));
+}
 for (const f of ['abi.mjs', 'rpc.mjs', 'config.mjs', 'verify.mjs', 'policy.mjs', 'netlist.mjs']) copyFileSync(resolve(ROOT, 'core', f), resolve(DIST, 'core', f));
 
 // icons: a shield with a check, drawn into an RGBA buffer
