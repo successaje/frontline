@@ -156,8 +156,8 @@ export function Field({
 
 /* ------------------------------------------------------------------ Misc */
 
-export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
-  return <div aria-hidden className={cn('skeleton rounded-md', className)} {...props} />
+export function Skeleton({ className, ...props }: ComponentProps<'span'>) {
+  return <span aria-hidden className={cn('skeleton block rounded-md', className)} {...props} />
 }
 
 export function Kbd({ className, ...props }: ComponentProps<'kbd'>) {

@@ -62,6 +62,7 @@ export const chain = defineChain({
   nativeCurrency: { name: 'OKB', symbol: 'OKB', decimals: 18 },
   rpcUrls: { default: { http: [RPC_URL] } },
   blockExplorers: EXPLORER ? { default: { name: 'OKLink', url: EXPLORER } } : undefined,
+  contracts: { multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' } },
 })
 
 export const gateway = (name: string) => gatewayUrl(name, NETWORK)
