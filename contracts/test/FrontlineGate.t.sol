@@ -428,4 +428,36 @@ contract FrontlineGateTest is Test {
             }
         }
     }
+
+    // ------------------------------------------------------------ enumerable roles
+
+    function test_guardiansAndUploadersAreListed() public {
+        address[] memory g = gate.guardians();
+        assertEq(g.length, 1);
+        assertEq(g[0], guardian);
+        assertTrue(gate.isGuardian(guardian));
+
+        address g2 = makeAddr("guardian-2");
+        vm.prank(alice);
+        uint256 a = gate.propose(address(gate), 0, abi.encodeCall(FrontlineGate.setGuardian, (g2, true)));
+        vm.prank(alice);
+        uint256 b = gate.propose(address(gate), 0, abi.encodeCall(FrontlineGate.setUploader, (uploader, true)));
+        vm.prank(alice);
+        uint256 c = gate.propose(address(gate), 0, abi.encodeCall(FrontlineGate.setGuardian, (guardian, false)));
+        for (uint256 i = a; i <= c; ++i) {
+            vm.prank(bob);
+            gate.approve(i);
+        }
+        vm.warp(block.timestamp + DELAY);
+        gate.execute(a);
+        gate.execute(b);
+        gate.execute(c);
+
+        g = gate.guardians();
+        assertEq(g.length, 1);
+        assertEq(g[0], g2);
+        assertFalse(gate.isGuardian(guardian));
+        assertEq(gate.uploaders().length, 1);
+        assertTrue(gate.isUploader(uploader));
+    }
 }

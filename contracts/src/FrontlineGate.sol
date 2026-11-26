@@ -42,8 +42,10 @@ contract FrontlineGate {
     uint32 public signerEpoch;
     address[] private _signers;
     mapping(address => uint256) private _slot; // signer -> index + 1
-    mapping(address => bool) public isGuardian;
-    mapping(address => bool) public isUploader;
+    address[] private _guardians;
+    mapping(address => uint256) private _guardianSlot; // index + 1
+    address[] private _uploaders;
+    mapping(address => uint256) private _uploaderSlot; // index + 1
 
     struct Proposal {
         address proposer;
@@ -146,7 +148,7 @@ contract FrontlineGate {
         _setPolicy(identityCpu_, identityId_);
         _setDelay(delay_);
         for (uint256 i; i < guardians_.length; ++i) {
-            isGuardian[guardians_[i]] = true;
+            _setMember(_guardians, _guardianSlot, guardians_[i], true);
             emit GuardianSet(guardians_[i], true);
         }
     }
@@ -200,7 +202,7 @@ contract FrontlineGate {
     }
 
     function veto(uint256 id) external {
-        if (!isGuardian[msg.sender]) revert NotGuardian();
+        if (_guardianSlot[msg.sender] == 0) revert NotGuardian();
         Proposal storage p = _open(id);
         p.vetoed = true;
         emit Vetoed(id, msg.sender);
@@ -264,12 +266,12 @@ contract FrontlineGate {
     }
 
     function setGuardian(address guardian, bool enabled) external onlySelf {
-        isGuardian[guardian] = enabled;
+        _setMember(_guardians, _guardianSlot, guardian, enabled);
         emit GuardianSet(guardian, enabled);
     }
 
     function setUploader(address uploader, bool enabled) external onlySelf {
-        isUploader[uploader] = enabled;
+        _setMember(_uploaders, _uploaderSlot, uploader, enabled);
         emit UploaderSet(uploader, enabled);
     }
 
@@ -277,7 +279,7 @@ contract FrontlineGate {
 
     /// Write approved chunks of the current release into the container.
     function upload(Chunk[] calldata chunks, bytes32[][] calldata proofs) external {
-        if (!isUploader[msg.sender] && _slot[msg.sender] == 0) revert NotUploader();
+        if (_uploaderSlot[msg.sender] == 0 && _slot[msg.sender] == 0) revert NotUploader();
         if (_current == 0) revert NoRelease();
         uint256 index = _current - 1;
         bytes32 root = _releases[index].uploadRoot;
@@ -320,6 +322,22 @@ contract FrontlineGate {
 
     function signers() external view returns (address[] memory) {
         return _signers;
+    }
+
+    function guardians() external view returns (address[] memory) {
+        return _guardians;
+    }
+
+    function uploaders() external view returns (address[] memory) {
+        return _uploaders;
+    }
+
+    function isGuardian(address who) external view returns (bool) {
+        return _guardianSlot[who] != 0;
+    }
+
+    function isUploader(address who) external view returns (bool) {
+        return _uploaderSlot[who] != 0;
     }
 
     function proposalCount() external view returns (uint256) {
@@ -448,6 +466,22 @@ contract FrontlineGate {
         if (nIn != nSigners + 2) revert BadPolicy("input count must be signers + 2");
         if (nOut == 0) revert BadPolicy("no output");
         if (nState != 0) revert BadPolicy("policy must be stateless");
+    }
+
+    /// Add or remove `who` in an enumerable set kept as an array plus a 1-based index map.
+    function _setMember(address[] storage list, mapping(address => uint256) storage slot, address who, bool enabled) private {
+        uint256 at = slot[who];
+        if (enabled) {
+            if (at != 0 || who == address(0)) return;
+            list.push(who);
+            slot[who] = list.length;
+        } else if (at != 0) {
+            address last = list[list.length - 1];
+            list[at - 1] = last;
+            slot[last] = at;
+            list.pop();
+            delete slot[who];
+        }
     }
 
     function _setDelay(uint32 delay_) private {
