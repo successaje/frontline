@@ -1,0 +1,17 @@
+{
+  "spec": {
+    "signers": 3,
+    "threshold": 2,
+    "unanimousSkipsDelay": true
+  },
+  "netlist": "0x000000020000010000000300000100000007000008000000020000030000000a00000100000004000001000000090000010000000c00000d000000040000090000000f0000010000000a00000f0000000400000b00000012000001000000050000110000001400000100000012000014000000060000010000001600001700000018000001",
+  "nIn": 5,
+  "nOut": 1,
+  "gates": 19,
+  "summary": [
+    "Checked all 32 input combinations of a 19-gate circuit (3 signers).",
+    "After the delay: any 2 of 3 signers can approve.",
+    "Before the delay: only all 3 signers together can approve (emergency path).",
+    "A guardian veto always blocks, in every case."
+  ]
+}
