@@ -31,7 +31,9 @@ export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
   const [pending, setPending] = useState<string | null>(null)
   const wallets = connectors.filter((c) => c.type !== 'dev')
   const discovered = wallets.filter((c) => c.id !== 'injected')
-  const shown = discovered.length ? discovered : wallets
+  // the generic injected connector only helps when a provider exists but didn't announce itself (EIP-6963)
+  const hasInjected = typeof window !== 'undefined' && 'ethereum' in window && !!(window as { ethereum?: unknown }).ethereum
+  const shown = discovered.length ? discovered : hasInjected ? wallets : []
   const dev = connectors.filter((c) => c.type === 'dev')
 
   async function go(c: Connector) {
