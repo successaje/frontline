@@ -146,6 +146,7 @@
   --animate-shimmer: shimmer 1.6s var(--ease-in-out) infinite;
   --animate-pulse-ring: pulse-ring 2.4s var(--ease-out) infinite;
   --animate-fade-in: fade-in 240ms var(--ease-out) both;
+  --animate-wire: wire-flow 0.9s linear infinite;
 
   @keyframes shimmer {
     from {
@@ -164,6 +165,11 @@
     }
     100% {
       box-shadow: 0 0 0 0 color-mix(in oklch, currentColor 0%, transparent);
+    }
+  }
+  @keyframes wire-flow {
+    to {
+      stroke-dashoffset: -24;
     }
   }
   @keyframes fade-in {
