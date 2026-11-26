@@ -35,17 +35,21 @@ Frontline makes DeFi frontends that can't be hijacked. Each official release of 
 - FrontlineFactory: `TODO`
 - FrontlineGate: `TODO`
 - Container: `TODO`
-- Access link: `TODO` (the TapeKit gateway URL of the container, plus the extension download)
+- Access link: `TODO`. Publish `app/dist` (built with `VITE_NETWORK=mainnet`) through Frontline itself, so the app is served from its own circuit's DeWEB container (`https://<id>-2-<processor>.tapekit.org/`), plus the extension download.
 
 ## What was built during the event
 
-Everything in this repository: the circuit compiler and exhaustive checker, `FrontlineGate` and `FrontlineFactory`, the mainnet-fork tests against the real TapeOut contracts, the deploy script, the verifier, the CLI with watchtower, the MV3 extension, and the DemoSwap hijack demo.
+Everything in this repository: the circuit compiler and exhaustive checker, `FrontlineGate` and `FrontlineFactory`, the mainnet-fork tests against the real TapeOut contracts, the deploy script, the verifier, the CLI with watchtower, the MV3 extension, the DemoSwap hijack demo, and the web app:
+
+- **Check a site:** a public trust report for any pinned domain or on-chain name, verified live by two RPC operators.
+- **Policy designer:** compiles a release rule into a TapeOut circuit, checks every input, and animates it.
+- **Console:** protocol teams propose, approve, veto, execute and upload releases, with the circuit's exact inputs shown and cross-checked on chain.
 
 ## Demo video script (under 3 minutes)
 
 1. **0:00 Problem (20 s).** The October 31 registrar hijack: contracts untouched, users drained through the website. "Today, whoever controls the domain controls what users sign."
 2. **0:20 The rule (30 s).** `frontline policy --signers 3 --threshold 2`: a 19-gate circuit, checked on all 32 inputs, explained in one sentence. Show it taped out on X Layer and `check-circuit --onchain` agreeing with the processor's own `eval`.
-3. **0:50 A release (30 s).** `build`, `propose`, `approve` by a second key, the 48h delay, `execute` (the gate asks the circuit), `upload` into the container. `status` shows the circuit inputs and the verdict.
+3. **0:50 A release (30 s).** In the console: drop the build folder, review the diff, propose as Alice; approve as Bob; the countdown runs out; execute (the gate asks the circuit, and the page shows the same bits lighting up the gates); upload to the container.
 4. **1:20 The user (40 s).** DemoSwap with the extension: green "verified release v1" badge, the swap reaches the wallet. Then `curl /hijack`: same domain, a drainer injected. Reload: Frontline replaces the tab and lists what changed, before any signature. One click opens the verified copy on DeWEB.
 5. **2:00 The insider (25 s).** One stolen key proposes the hijacked build. The watchtower flags the unknown manifest and the guardian vetoes; the circuit's inputs show `0x11`, never approved.
 6. **2:25 Business (25 s).** Monthly subscription per protocol. The ask: OKX Wallet runs this check natively, which removes the adoption problem for every OKX Wallet user.
