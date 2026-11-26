@@ -25,7 +25,7 @@ writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Demo</title><scrip
 let big = '';
 for (let i = 0; big.length < 30_000; i++) big += `console.log(${i});\n`;
 writeFileSync(join(dir, 'assets', 'app.js'), big);
-const rel = buildRelease(dir, { name: 'Fixture', version: 1, origins: ['https://app.fixture.test'] });
+const rel = await buildRelease(dir, { name: 'Fixture', version: 1, origins: ['https://app.fixture.test'] });
 const plan = buildUploadPlan(rel.files);
 rmSync(dir, { recursive: true, force: true });
 

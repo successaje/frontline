@@ -141,7 +141,7 @@ const commands = {
   async build(args) {
     const dir = resolve(need(args, '_dir'));
     const version = Number(need(args, 'version'));
-    const rel = buildRelease(dir, { name: need(args, 'name'), version, origins: list(args.origin), build: args.commit ? { commit: args.commit } : undefined });
+    const rel = await buildRelease(dir, { name: need(args, 'name'), version, origins: list(args.origin), build: args.commit ? { commit: args.commit } : undefined });
     const plan = buildUploadPlan(rel.files);
     for (const c of plan.chunks) if (!verifyProof(c.leaf, c.proof, plan.root)) die('internal: bad proof');
     const out = resolve(args.out || `.frontline/release-${version}.json`);
