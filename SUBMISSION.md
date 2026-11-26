@@ -45,7 +45,11 @@ Everything in this repository: the circuit compiler and exhaustive checker, `Fro
 - **Policy designer:** compiles a release rule into a TapeOut circuit, checks every input, and animates it.
 - **Console:** protocol teams propose, approve, veto, execute and upload releases, with the circuit's exact inputs shown and cross-checked on chain.
 
-## Demo video script (under 3 minutes)
+## Demo video (under 3 minutes)
+
+`npm run video` records it from the real product (web app, extension, DemoSwap and the X Layer fork) with on-screen captions, and writes `.frontline/video/frontline-demo.mp4` (1920×1080, about 2:50). Narrate over it using the outline below. It publishes a release on the fork, so restart `npm run demo` afterwards.
+
+### Outline
 
 1. **0:00 Problem (20 s).** The October 31 registrar hijack: contracts untouched, users drained through the website. "Today, whoever controls the domain controls what users sign."
 2. **0:20 The rule (30 s).** `frontline policy --signers 3 --threshold 2`: a 19-gate circuit, checked on all 32 inputs, explained in one sentence. Show it taped out on X Layer and `check-circuit --onchain` agreeing with the processor's own `eval`.

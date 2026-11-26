@@ -20,7 +20,8 @@
     "app": "cd app && npm run dev",
     "app:build": "cd app && npm run build",
     "app:test": "cd app && npm run typecheck && npm test",
-    "app:e2e": "cd app && npm run e2e"
+    "app:e2e": "cd app && npm run e2e",
+    "video": "node scripts/record-demo.mjs"
   },
   "dependencies": {
     "viem": "^2.58.7"
