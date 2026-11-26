@@ -180,7 +180,7 @@ export default function ProposalPage() {
   const mine = c.role.isSigner ? ((p.approvals >> c.role.signerIndex) & 1) === 1 : false
   const bits = whatIf ?? p.info.bits
   const localOut = c.circuit ? output(c.circuit, p.info.bits) : null
-  const agrees = onChain.data !== undefined && localOut !== null ? onChain.data === (localOut === 1) : null
+  const agrees = open && onChain.data !== undefined && localOut !== null ? onChain.data === (localOut === 1) : null
   const approvedCount = c.state.signers.filter((_, i) => (p.approvals >> i) & 1).length
 
   return (
