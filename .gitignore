@@ -7,3 +7,6 @@ extension/src/dev-config.json
 .frontline/
 deployments/fork.json
 .DS_Store
+app/dist/
+app/test-results/
+app/playwright-report/
