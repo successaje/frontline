@@ -82,7 +82,7 @@ export function TruthTable({
   const current = indexOf(inputs)
   const rows = 1 << circuit.nIn
   return (
-    <div className={cn('max-h-[420px] overflow-auto rounded-lg border border-line', className)}>
+    <div tabIndex={0} role="region" aria-label="Truth table" className={cn('max-h-[420px] overflow-auto rounded-lg border border-line outline-none focus-visible:ring-[3px] focus-visible:ring-ring', className)}>
       <table className="w-full border-collapse text-[12.5px] tabular">
         <caption className="sr-only">Truth table: the circuit's output for every combination of inputs</caption>
         <thead className="sticky top-0 z-10 bg-surface-sunken/95 backdrop-blur">

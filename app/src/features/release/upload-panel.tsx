@@ -124,7 +124,7 @@ export function UploadPanel({
         <span className="font-medium tabular">{Math.round(pct)}%</span>
       </div>
       <Progress value={pct} tone={todo.length === 0 ? 'ok' : 'brand'} />
-      <ul className="max-h-64 space-y-1 overflow-auto">
+      <ul tabIndex={0} aria-label="Files to upload" className="max-h-64 space-y-1 overflow-auto rounded outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
         {files.map((f) => {
           const done = uploaded.has(f)
           const active = progress?.current?.split(', ').includes(f)

@@ -488,7 +488,7 @@ function FinalCta() {
           <h2 className="text-3xl font-semibold sm:text-[40px] sm:leading-tight">Make your next release the last one an attacker can fake.</h2>
           <p className="mx-auto mt-4 max-w-xl text-[16px] opacity-75">Design your rule, publish through the circuit, and let the wallet do the checking.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="bg-brand text-white hover:bg-brand-hover">
+            <Button asChild size="lg">
               <Link to="/designer">
                 Design your rule <ArrowRight />
               </Link>

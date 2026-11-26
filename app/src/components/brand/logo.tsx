@@ -3,7 +3,11 @@ import { cn } from '@/lib/utils'
 /** The mark is a NAND gate turned on its side, which is also a shield: the circuit is the guard. */
 export function LogoMark({ className, title = 'Frontline' }: { className?: string; title?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn('size-7', className)} role="img" aria-label={title}>
+    <svg
+      viewBox="0 0 32 32"
+      className={cn('size-7', className)}
+      {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
+    >
       <path
         className="fill-brand"
         d="M8 4.5h16A1.5 1.5 0 0 1 25.5 6v8.5a9.5 9.5 0 0 1-19 0V6A1.5 1.5 0 0 1 8 4.5z"

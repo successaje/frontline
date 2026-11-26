@@ -164,7 +164,7 @@ export default function NewRelease() {
                   <Badge tone={diff.removed.length ? 'bad' : 'neutral'}><FileMinus2 /> {diff.removed.length} removed</Badge>
                   <Badge tone="outline">{diff.unchanged} unchanged</Badge>
                 </div>
-                <div className="max-h-80 overflow-auto rounded-lg border border-line">
+                <div tabIndex={0} role="region" aria-label="Files in this release" className="max-h-80 overflow-auto rounded-lg border border-line outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
                   <table className="w-full text-[12.5px]">
                     <caption className="sr-only">Files in this release</caption>
                     <thead className="sticky top-0 bg-surface-sunken text-left text-fg-subtle">

@@ -222,11 +222,12 @@ export function EmptyState({
   )
 }
 
-export function Progress({ value, className, tone = 'brand' }: { value: number; className?: string; tone?: 'brand' | 'ok' }) {
+export function Progress({ value, className, tone = 'brand', label = 'Progress' }: { value: number; className?: string; tone?: 'brand' | 'ok'; label?: string }) {
   const v = Math.max(0, Math.min(100, value))
   return (
     <div
       role="progressbar"
+      aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(v)}
