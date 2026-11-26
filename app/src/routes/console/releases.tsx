@@ -1,5 +1,4 @@
 import { ArrowUpRight, FileStack, History, Plus, Undo2 } from 'lucide-react'
-import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Hash } from '@/components/ui/identity'
@@ -23,7 +22,6 @@ export default function Releases() {
   const { send, pending } = useGateWrite(c.gate)
   const navigate = useNavigate()
   const pin = PINS.find((p) => p.name === c.identity.name)
-  const uploaded = useMemo(() => new Set(health.files?.filter((f) => f.uploaded).map((f) => f.path) ?? []), [health.files])
   const complete = health.total > 0 && health.done === health.total
 
   const meta = {
@@ -140,8 +138,8 @@ export default function Releases() {
                 ) : (
                   <UploadPanel
                     gate={c.gate}
+                    container={c.state.container}
                     release={{ ...current, ...meta }}
-                    uploaded={uploaded}
                     canUpload={c.role.isSigner || c.role.isUploader}
                   />
                 )}

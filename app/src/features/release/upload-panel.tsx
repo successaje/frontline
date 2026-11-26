@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, CircleDashed, CloudUpload, LoaderCircle } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { toHex, type Address, type Hex } from 'viem'
 import { usePublicClient, useWriteContract } from 'wagmi'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/primitives'
 import { gateAbi } from '@/config/abi'
+import { useUploadStatus } from '@/features/gate/hooks'
 import { formatBytes, plural } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { FolderDrop } from './dropzone'
@@ -17,14 +18,14 @@ const PER_TX = 3 // chunks per transaction: about 72 KB of calldata
 
 export function UploadPanel({
   gate,
+  container,
   release,
-  uploaded,
   canUpload,
   onDone,
 }: {
   gate: Address
+  container: Address
   release: { version: number; uploadRoot: Hex; manifestSha256: Hex; name: string; origins: string[] }
-  uploaded: Set<string>
   canUpload: boolean
   onDone?: () => void
 }) {
@@ -59,7 +60,13 @@ export function UploadPanel({
     }
   }
 
-  const todo = bundle?.chunks.filter((c) => !uploaded.has(c.path)) ?? []
+  // what is already in the container, byte-exact: unchanged files are never sent twice
+  const status = useUploadStatus(
+    container,
+    bundle?.files.map((f) => ({ path: f.path, sha256: f.sha256, size: f.data.length })),
+  )
+  const uploaded = useMemo(() => new Set(status.data?.filter((f) => f.uploaded).map((f) => f.path) ?? []), [status.data])
+  const todo = status.data ? (bundle?.chunks.filter((c) => !uploaded.has(c.path)) ?? []) : []
   const files = bundle ? [...new Set(bundle.chunks.map((c) => c.path))] : []
 
   const upload = async () => {
@@ -93,6 +100,7 @@ export function UploadPanel({
       }
       toast.success(`Release v${release.version} is on DeWEB`, { description: `${plural(files.length, 'file')} written to the container.` })
       await qc.invalidateQueries({ queryKey: ['upload-status'] })
+      await status.refetch()
       await qc.invalidateQueries({ queryKey: ['manifest'] })
       onDone?.()
     } catch (e) {
@@ -103,7 +111,7 @@ export function UploadPanel({
     }
   }
 
-  if (bundle === undefined) return <div className="skeleton h-28 rounded-xl" />
+  if (bundle === undefined || (bundle && !status.data)) return <div className="skeleton h-28 rounded-xl" />
   if (!bundle)
     return (
       <FolderDrop
