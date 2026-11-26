@@ -1,0 +1,27 @@
+{
+  "name": "frontline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DeFi frontends that can't be hijacked: TapeOut circuit-approved releases on X Layer DeWEB, verified before the wallet signs.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "frontline": "cli/frontline.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:contracts": "cd contracts && forge test",
+    "test:fork": "cd contracts && FORK_XLAYER=1 forge test --match-contract XLayerFork -vv",
+    "test:e2e": "node test/e2e-extension.mjs",
+    "demo": "node scripts/dev-fork.mjs --keep",
+    "build:ext": "node scripts/build-extension.mjs",
+    "build:ext:prod": "node scripts/build-extension.mjs --prod",
+    "fixtures": "node scripts/gen-sol-fixtures.mjs && cd contracts && forge build && cd .. && node scripts/gen-abi.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.58.7"
+  },
+  "devDependencies": {
+    "playwright": "1.57"
+  }
+}
