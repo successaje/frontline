@@ -26,7 +26,7 @@ export function StatusBadge({ p, size = 'md' }: { p: ProposalView; size?: 'sm' |
   return (
     <Badge tone={meta.tone} size={size} dot pulse={p.info.status === 'ready'}>
       {meta.label}
-      {extra && <span className="tabular opacity-80">{extra}</span>}
+      {extra && <span className="tabular">{extra}</span>}
     </Badge>
   )
 }
