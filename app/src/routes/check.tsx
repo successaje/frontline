@@ -1,5 +1,20 @@
 import type { ResolvedRelease } from '@core/verify.mjs'
-import { ArrowRight, ArrowUpRight, FileCode2, Globe, RotateCcw, Search, ShieldAlert, ShieldCheck, ShieldQuestion, Terminal } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Blocks,
+  FileCheck2,
+  FileCode2,
+  Globe,
+  Network,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldQuestion,
+  Terminal,
+  type LucideIcon,
+} from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -9,10 +24,34 @@ import { EASE_OUT, Reveal } from '@/components/ui/motion'
 import { Tooltip } from '@/components/ui/overlays'
 import { Badge, Card, CardBody, CardHeader, Container, Eyebrow, Kbd } from '@/components/ui/primitives'
 import { EXPLORER, IS_FORK, PINS, gateway, resolveQuery, type Pin } from '@/config/network'
+import { SignalField } from '@/features/landing/signal-field'
 import { StepsList } from '@/features/verify/steps-list'
 import { STATUS_COPY, useVerification } from '@/features/verify/use-verification'
 import { absoluteTime, formatBytes, formatDuration, plural, relativeTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
+
+const CHECKS: { icon: LucideIcon; title: string; body: string }[] = [
+  {
+    icon: Network,
+    title: 'Two operators agree',
+    body: 'Every read comes from two independent RPC operators at the same block.',
+  },
+  {
+    icon: Blocks,
+    title: 'The circuit approved it',
+    body: 'Only a release the TapeOut circuit approved can be live.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Every byte matches',
+    body: 'Each file the site serves is hashed against the approved manifest.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'The rule is sound',
+    body: 'The release rule is checked on every possible input.',
+  },
+]
 
 function SearchBox({ initial = '', autoFocus }: { initial?: string; autoFocus?: boolean }) {
   const [q, setQ] = useState(initial)
@@ -44,11 +83,11 @@ function SearchBox({ initial = '', autoFocus }: { initial?: string; autoFocus?: 
         autoCapitalize="off"
         aria-label="Site address or on-chain name"
         placeholder="app.example.xyz or 1.2.455.tape"
-        className="h-14 w-full rounded-xl border border-line bg-surface pr-32 pl-12 font-mono text-[15px] shadow-sm transition-[border-color,box-shadow] outline-none hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-ring"
+        className="h-14 w-full rounded-2xl border border-line bg-surface/85 pr-32 pl-12 font-mono text-[15px] shadow-[0_10px_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[border-color,box-shadow] outline-none hover:border-line-strong focus:border-brand focus:ring-4 focus:ring-ring"
       />
       <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-2">
         <Kbd className="hidden sm:inline-flex">/</Kbd>
-        <Button type="submit" size="sm">
+        <Button type="submit" size="sm" className="rounded-xl">
           Check
         </Button>
       </div>
@@ -79,9 +118,16 @@ function Verdict({ info, pin }: { info: ResolvedRelease; pin: Pin | null }) {
   const files = Object.values(info.manifest.files)
   const size = files.reduce((a, f) => a + f.size, 0)
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }}>
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE_OUT }}
+    >
       <Card className="relative overflow-hidden border-ok-line">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_120%_at_0%_0%,var(--ok-soft),transparent_60%)]" />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(70%_120%_at_0%_0%,var(--ok-soft),transparent_60%)]"
+        />
         <div className="relative flex flex-col gap-6 p-6 sm:p-7">
           <div className="flex items-start gap-4">
             <motion.span
@@ -94,11 +140,16 @@ function Verdict({ info, pin }: { info: ResolvedRelease; pin: Pin | null }) {
             </motion.span>
             <div>
               <p className="text-[13px] font-medium text-ok">Protected by Frontline</p>
-              <h2 className="mt-0.5 text-2xl font-semibold tracking-tight">{pin?.label ?? info.manifest.name}</h2>
+              <h2 className="mt-0.5 text-2xl font-semibold tracking-tight">
+                {pin?.label ?? info.manifest.name}
+              </h2>
               <p className="mt-1 text-[14px] text-fg-muted">
-                Release <span className="font-medium text-fg">v{info.release.version}</span>, approved by its circuit{' '}
+                Release <span className="font-medium text-fg">v{info.release.version}</span>, approved by its
+                circuit{' '}
                 <Tooltip content={absoluteTime(info.release.approvedAt)}>
-                  <span className="underline decoration-line-strong decoration-dotted underline-offset-4">{relativeTime(info.release.approvedAt, info.block.timestamp)}</span>
+                  <span className="underline decoration-line-strong decoration-dotted underline-offset-4">
+                    {relativeTime(info.release.approvedAt, info.block.timestamp)}
+                  </span>
                 </Tooltip>
                 . {plural(files.length, 'file')}, {formatBytes(size)}.
               </p>
@@ -161,8 +212,8 @@ function Unprotected({ message }: { message: string }) {
           </span>
           <h2 className="mt-4 text-xl font-semibold">{message}</h2>
           <p className="mt-2 max-w-md text-[14px] text-fg-muted">
-            Frontline checks sites that are pinned to an on-chain name. An unpinned site can still be legitimate, but nothing stops
-            whoever controls its domain from changing what you sign.
+            Frontline checks sites that are pinned to an on-chain name. An unpinned site can still be
+            legitimate, but nothing stops whoever controls its domain from changing what you sign.
           </p>
           <div className="mt-6 flex gap-2">
             <Button asChild variant="secondary">
@@ -176,23 +227,35 @@ function Unprotected({ message }: { message: string }) {
 }
 
 function ReleaseCard({ info }: { info: ResolvedRelease }) {
-  const entries = Object.entries(info.manifest.files).sort(([a], [b]) => (a === '/index.html' ? -1 : b === '/index.html' ? 1 : a.localeCompare(b)))
+  const entries = Object.entries(info.manifest.files).sort(([a], [b]) =>
+    a === '/index.html' ? -1 : b === '/index.html' ? 1 : a.localeCompare(b),
+  )
   return (
     <Reveal>
       <Card>
         <CardHeader
           title="Approved release"
           description={`What ${info.manifest.origins.join(', ') || 'the domain'} must serve, byte for byte.`}
-          action={<Badge tone="ok" size="sm">v{info.release.version}</Badge>}
+          action={
+            <Badge tone="ok" size="sm">
+              v{info.release.version}
+            </Badge>
+          }
         />
         <CardBody className="space-y-4">
           <dl className="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-[auto_1fr]">
             <dt className="text-fg-muted">Manifest</dt>
-            <dd><Hash value={info.release.manifestSha256} /></dd>
+            <dd>
+              <Hash value={info.release.manifestSha256} />
+            </dd>
             <dt className="text-fg-muted">Upload root</dt>
-            <dd><Hash value={info.release.uploadRoot} /></dd>
+            <dd>
+              <Hash value={info.release.uploadRoot} />
+            </dd>
             <dt className="text-fg-muted">Approved</dt>
-            <dd className="tabular">{absoluteTime(info.release.approvedAt)} · proposal #{info.release.proposalId}</dd>
+            <dd className="tabular">
+              {absoluteTime(info.release.approvedAt)} · proposal #{info.release.proposalId}
+            </dd>
             <dt className="text-fg-muted">Inline scripts</dt>
             <dd>{info.manifest.inlineScripts.length} approved by hash</dd>
           </dl>
@@ -201,9 +264,15 @@ function ReleaseCard({ info }: { info: ResolvedRelease }) {
               <caption className="sr-only">Files in the approved release</caption>
               <thead className="bg-surface-sunken text-left text-fg-subtle">
                 <tr>
-                  <th scope="col" className="px-3 py-2 font-medium">File</th>
-                  <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">SHA-256</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Size</th>
+                  <th scope="col" className="px-3 py-2 font-medium">
+                    File
+                  </th>
+                  <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">
+                    SHA-256
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Size
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -218,7 +287,9 @@ function ReleaseCard({ info }: { info: ResolvedRelease }) {
                     <td className="hidden px-3 py-2 sm:table-cell">
                       <Hash value={f.sha256} />
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-fg-muted tabular">{formatBytes(f.size)}</td>
+                    <td className="tabular px-3 py-2 text-right font-mono text-fg-muted">
+                      {formatBytes(f.size)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -248,8 +319,13 @@ function RuleCard({ info }: { info: ResolvedRelease }) {
         <CardBody>
           <ul className="space-y-2.5">
             {info.policy.summary.slice(1).map((l) => (
-              <li key={l} className={cn('flex gap-2.5 text-[14px] leading-snug', l.startsWith('WARNING') && 'text-bad')}>
-                <ShieldCheck className={cn('mt-0.5 size-4 shrink-0', l.startsWith('WARNING') ? 'text-bad' : 'text-ok')} />
+              <li
+                key={l}
+                className={cn('flex gap-2.5 text-[14px] leading-snug', l.startsWith('WARNING') && 'text-bad')}
+              >
+                <ShieldCheck
+                  className={cn('mt-0.5 size-4 shrink-0', l.startsWith('WARNING') ? 'text-bad' : 'text-ok')}
+                />
                 {l.replace(/^WARNING: /, '')}
               </li>
             ))}
@@ -317,17 +393,36 @@ export default function CheckPage() {
   return (
     <>
       <title>{q ? `${q} · Check a site · Frontline` : 'Check a site · Frontline'}</title>
-      <div className="relative border-b border-line">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-grid mask-fade-b opacity-60" />
-        <Container className={cn('transition-[padding] duration-500', q ? 'py-10' : 'py-20 sm:py-28')}>
+      <div className="relative isolate overflow-hidden border-b border-line">
+        {q ? (
+          <div aria-hidden className="bg-grid mask-fade-b absolute inset-0 -z-10 opacity-60" />
+        ) : (
+          <>
+            <SignalField
+              className="absolute inset-0 -z-20 opacity-80"
+              hub={{ x: 0.5, y: 0.5 }}
+              ring={250}
+              density={0.55}
+              seed={11}
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[radial-gradient(48%_55%_at_50%_50%,var(--bg)_40%,transparent)]"
+            />
+          </>
+        )}
+        <Container className={cn('transition-[padding] duration-500', q ? 'py-10' : 'py-24 sm:py-32')}>
           <div className="mx-auto max-w-2xl">
             <AnimatePresence initial={false}>
               {!q && (
                 <motion.div exit={{ opacity: 0, height: 0 }} className="mb-8 text-center">
                   <Eyebrow>Check a site</Eyebrow>
-                  <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Is this frontend the real one?</h1>
+                  <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+                    Is this frontend the real one?
+                  </h1>
                   <p className="mt-4 text-[16px] text-fg-muted">
-                    See the release a protocol’s circuit approved on X Layer, who can change it, and the exact rule they must follow.
+                    See the release a protocol’s circuit approved on X Layer, who can change it, and the exact
+                    rule they must follow.
                   </p>
                 </motion.div>
               )}
@@ -335,9 +430,23 @@ export default function CheckPage() {
             <SearchBox key={q} initial={q} autoFocus={!q} />
             <div className="mt-4">{!q && <PinnedChips />}</div>
             {IS_FORK && !q && (
-              <p className="mt-6 text-center text-[12.5px] text-fg-subtle">Reading a local fork of X Layer mainnet.</p>
+              <p className="mt-6 text-center text-[12.5px] text-fg-subtle">
+                Reading a local fork of X Layer mainnet.
+              </p>
             )}
           </div>
+          {!q && (
+            <ul className="mx-auto mt-14 grid max-w-4xl gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+              {CHECKS.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="bg-bg/90 p-5 backdrop-blur">
+                  <Icon className="size-4 text-brand" />
+                  <p className="mt-3 text-[13.5px] font-semibold">{title}</p>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-fg-muted">{body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div></div>
         </Container>
       </div>
 
