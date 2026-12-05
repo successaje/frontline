@@ -1,6 +1,6 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { Suspense, useEffect, useState } from 'react'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
+import { Suspense, useEffect, useRef } from 'react'
 import {
   isRouteErrorResponse,
   Link,
@@ -42,11 +42,20 @@ function SkipLink() {
   )
 }
 
-/** Keeps rendering the page it was created with, so the outgoing page can animate out intact. */
+/**
+ * The live outlet while the section is on screen; once it starts animating out, the last page it
+ * showed, so the outgoing page leaves intact instead of flashing the next one. Freezing it for the
+ * whole section would also freeze the route context: nested navigation would never update.
+ */
 function FrozenOutlet() {
   const outlet = useOutlet()
-  const [frozen] = useState(outlet)
-  return frozen
+  const present = useIsPresent()
+  const lastRef = useRef(outlet)
+  // the previous render's page is exactly what must stay on screen while exiting, hence a ref read in render
+  /* oxlint-disable react/refs */
+  if (present) lastRef.current = outlet
+  return lastRef.current
+  /* oxlint-enable react/refs */
 }
 
 function PageFallback() {
