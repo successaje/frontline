@@ -1,9 +1,12 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react'
-import { Suspense, useEffect } from 'react'
-import { isRouteErrorResponse, Link, Outlet, ScrollRestoration, useLocation, useNavigation, useRouteError } from 'react-router'
+import { AnimatePresence, motion } from 'motion/react'
+import { Suspense, useEffect, useState } from 'react'
+import { isRouteErrorResponse, Link, ScrollRestoration, useLocation, useNavigation, useOutlet, useRouteError } from 'react-router'
+import { CommandPaletteProvider } from '@/components/layout/command-palette'
 import { SiteFooter, SiteHeader } from '@/components/layout/site-shell'
 import { Button } from '@/components/ui/button'
-import { Container, EmptyState } from '@/components/ui/primitives'
+import { EASE_OUT } from '@/components/ui/motion'
+import { Container, EmptyState, Spinner } from '@/components/ui/primitives'
 import { cn } from '@/lib/utils'
 
 function RouteProgress() {
@@ -13,7 +16,7 @@ function RouteProgress() {
     <div
       aria-hidden
       className={cn(
-        'pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-brand transition-[transform,opacity] duration-500 ease-out',
+        'pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-gradient-to-r from-brand via-brand to-signal-hi transition-[transform,opacity] duration-500 ease-out',
         busy ? 'scale-x-75 opacity-100' : 'scale-x-100 opacity-0',
       )}
     />
@@ -31,24 +34,57 @@ function SkipLink() {
   )
 }
 
+/** Keeps rendering the page it was created with, so the outgoing page can animate out intact. */
+function FrozenOutlet() {
+  const outlet = useOutlet()
+  const [frozen] = useState(outlet)
+  return frozen
+}
+
+function PageFallback() {
+  return (
+    <div className="flex flex-1 items-center justify-center py-32 text-fg-subtle">
+      <Spinner className="size-5" />
+    </div>
+  )
+}
+
 export function RootLayout() {
   const { pathname } = useLocation()
+  const section = pathname.split('/')[1] ?? ''
+  const stage = pathname === '/' // the landing page is always an immersive dark stage
+  const workspace = section === 'designer' // full-bleed tool: no footer
+
   useEffect(() => {
     document.getElementById('main')?.focus({ preventScroll: true })
   }, [pathname])
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SkipLink />
-      <RouteProgress />
-      <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-        <Suspense fallback={null}>
-          <Outlet />
-        </Suspense>
-      </main>
-      <SiteFooter />
-      <ScrollRestoration />
-    </div>
+    <CommandPaletteProvider>
+      <div className={cn('flex min-h-dvh flex-col', stage && 'dark bg-stage text-fg')}>
+        <SkipLink />
+        <RouteProgress />
+        <SiteHeader stage={stage} />
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={section}
+              initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -6, filter: 'blur(4px)', transition: { duration: 0.16 } }}
+              transition={{ duration: 0.38, ease: EASE_OUT }}
+              className="flex flex-1 flex-col"
+            >
+              <Suspense fallback={<PageFallback />}>
+                <FrozenOutlet />
+              </Suspense>
+            </motion.div>
+          </AnimatePresence>
+        </main>
+        {!workspace && <SiteFooter />}
+        <ScrollRestoration />
+      </div>
+    </CommandPaletteProvider>
   )
 }
 
@@ -56,31 +92,29 @@ export function RouteError() {
   const error = useRouteError()
   const notFound = isRouteErrorResponse(error) && error.status === 404
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <Container className="flex flex-1 items-center justify-center py-24">
-        <EmptyState
-          icon={<AlertTriangle />}
-          title={notFound ? 'Page not found' : 'Something went wrong'}
-          description={
-            notFound
-              ? 'There is nothing at this address.'
-              : error instanceof Error
-                ? error.message
-                : 'An unexpected error stopped this page from rendering.'
-          }
-          action={
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => location.reload()}>
-                <RotateCcw /> Reload
-              </Button>
-              <Button asChild>
-                <Link to="/">Go home</Link>
-              </Button>
-            </div>
-          }
-        />
-      </Container>
-    </div>
+    <CommandPaletteProvider>
+      <div className="flex min-h-dvh flex-col">
+        <SiteHeader />
+        <Container className="flex flex-1 items-center justify-center py-24">
+          <EmptyState
+            icon={<AlertTriangle />}
+            title={notFound ? 'Page not found' : 'Something went wrong'}
+            description={
+              notFound ? 'There is nothing at this address.' : error instanceof Error ? error.message : 'An unexpected error stopped this page from rendering.'
+            }
+            action={
+              <div className="flex gap-2">
+                <Button variant="secondary" onClick={() => location.reload()}>
+                  <RotateCcw /> Reload
+                </Button>
+                <Button asChild>
+                  <Link to="/">Go home</Link>
+                </Button>
+              </div>
+            }
+          />
+        </Container>
+      </div>
+    </CommandPaletteProvider>
   )
 }

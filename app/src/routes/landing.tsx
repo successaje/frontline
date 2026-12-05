@@ -79,7 +79,7 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div aria-hidden className="absolute inset-0 -z-10 bg-grid mask-fade-b opacity-70" />
-      <Container className="grid items-center gap-14 pt-14 pb-20 sm:pt-20 lg:grid-cols-[1.02fr_1fr] lg:gap-12 lg:pt-24 lg:pb-28">
+      <Container className="grid items-center gap-14 pt-32 pb-20 sm:pt-36 lg:grid-cols-[1.02fr_1fr] lg:gap-12 lg:pt-40 lg:pb-28">
         <div>
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT }}>
             <Link
