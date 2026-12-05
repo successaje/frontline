@@ -2,11 +2,15 @@ import { cpSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
+
+// the fork deploys under the next free processor number, so read the demo gate's name
+const NAME: string = JSON.parse(readFileSync(new URL('../../deployments/fork.json', import.meta.url), 'utf8')).name
 
 const DEMO = fileURLToPath(new URL('../../demo/', import.meta.url))
 const RPC = 'http://127.0.0.1:8545'
-const GATE = '/console/1.2.455.tape'
+const GATE = `/console/${NAME}`
 const rpc = (method: string, params: unknown[] = []) =>
   fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }).then((r) => r.json())
 

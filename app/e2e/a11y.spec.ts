@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
-const PAGES = ['/', '/check', '/check/localhost%3A5273', '/designer', '/docs', '/console', '/console/1.2.455.tape', '/console/1.2.455.tape/policy']
+// the fork deploys under the next free processor number, so read the demo gate's name
+const NAME: string = JSON.parse(readFileSync(new URL('../../deployments/fork.json', import.meta.url), 'utf8')).name
+
+const PAGES = ['/', '/check', '/check/localhost%3A5273', '/designer', '/docs', '/console', `/console/${NAME}`, `/console/${NAME}/policy`]
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const path of PAGES) {

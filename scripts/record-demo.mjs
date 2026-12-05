@@ -18,7 +18,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, '.frontline/video');
 const APP = 'http://localhost:5180';
 const SITE = 'http://localhost:5273/';
-const GATE = '/console/1.2.455.tape';
+const NAME = JSON.parse(readFileSync(resolve(ROOT, 'deployments/fork.json'), 'utf8')).name;
+const GATE = `/console/${NAME}`;
 const EXT = resolve(ROOT, 'extension/dist');
 // Chrome's screencast captures the CSS viewport, so record a 16:9 viewport and upscale to 1080p.
 const SIZE = { width: 1440, height: 810 };
@@ -284,7 +285,7 @@ const browser = await chromium.launch({ ...exe, headless: true, args: WINDOW });
   await page.getByText('Complete').waitFor({ timeout: 60_000 });
   await wait(page, 2200);
 
-  await page.goto(APP + '/console/1.2.455.tape/releases/new', { waitUntil: 'networkidle' });
+  await page.goto(APP + GATE + '/releases/new', { waitUntil: 'networkidle' });
   await say(page, 'And an insider with one stolen key? Alice’s key proposes the drainer build…', 0);
   await page.locator('input[type=file]').setInputFiles(evil);
   await page.getByText(/changed/).first().waitFor();

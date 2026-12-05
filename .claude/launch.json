@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontline-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "app"],
+      "port": 5180
+    },
+    {
+      "name": "demoswap",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["demo/server.mjs"],
+      "port": 5273
+    }
+  ]
+}
