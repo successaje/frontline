@@ -76,6 +76,7 @@ async function ensureDoc(sender, url) {
     info: null,
     violations: [],
     seen: 0,
+    docSeen: false,
     final: false,
     override: await overrideActive(pin.origin),
     waiters: [],
@@ -148,7 +149,10 @@ async function check(d, resources, final) {
     if (!d.override) await block(d);
     return;
   }
-  if (final) d.final = true;
+  // nothing is verified until the document itself has been hashed and matched: an empty or partial
+  // list of resources proves nothing about the page
+  if (hashed.some((x) => x.kind === 'document' && x.sha256 && !x.error)) d.docSeen = true;
+  if (final && d.docSeen) d.final = true;
   if (d.final && d.state === 'checking') settle(d, 'verified');
 }
 

@@ -84,20 +84,27 @@
     return out;
   }
 
+  // One collection at a time. collect() marks resources as reported before their hashes are done,
+  // so a rescan running alongside a report would skip them and answer with a partial list; queued,
+  // a rescan only runs once every earlier report has been delivered and checked.
+  let queue = Promise.resolve();
+  const serial = (job) => (queue = queue.then(job, job));
+
   let verdictShown = false;
-  async function report(final) {
-    const resources = await collect();
-    if (!resources.length && !final) return;
-    const v = await chrome.runtime.sendMessage({ type: 'observed', url: location.href, resources, final });
-    if (v && v.state === 'verified' && final && !verdictShown) {
-      verdictShown = true;
-      badge(v);
-    }
-  }
+  const report = (final) =>
+    serial(async () => {
+      const resources = await collect();
+      if (!resources.length && !final) return;
+      const v = await chrome.runtime.sendMessage({ type: 'observed', url: location.href, resources, final });
+      if (v && v.state === 'verified' && final && !verdictShown) {
+        verdictShown = true;
+        badge(v);
+      }
+    });
 
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     if (msg && msg.type === 'rescan') {
-      collect().then((resources) => reply({ resources }));
+      serial(() => collect().then((resources) => reply({ resources })));
       return true;
     }
     return false;
