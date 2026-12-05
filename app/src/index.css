@@ -11,78 +11,82 @@
 
 :root {
   color-scheme: light;
-  --bg: oklch(0.985 0.002 260);
-  --bg-subtle: oklch(0.97 0.003 260);
+  --bg: oklch(0.987 0.002 265);
+  --bg-subtle: oklch(0.972 0.003 265);
   --surface: oklch(1 0 0);
   --surface-raised: oklch(1 0 0);
-  --surface-sunken: oklch(0.965 0.004 260);
-  --line: oklch(0.91 0.005 260);
-  --line-strong: oklch(0.85 0.007 260);
-  --fg: oklch(0.2 0.012 262);
-  --fg-muted: oklch(0.46 0.014 262);
-  --fg-subtle: oklch(0.52 0.012 262);
-  --fg-inverse: oklch(0.985 0.002 260);
+  --surface-sunken: oklch(0.966 0.004 265);
+  --line: oklch(0.25 0.02 265 / 0.1);
+  --line-strong: oklch(0.25 0.02 265 / 0.18);
+  --fg: oklch(0.18 0.014 265);
+  --fg-muted: oklch(0.45 0.014 265);
+  --fg-subtle: oklch(0.52 0.012 265);
+  --fg-inverse: oklch(0.985 0.002 265);
 
-  --brand: oklch(0.52 0.21 264);
-  --brand-hover: oklch(0.47 0.2 264);
+  --brand: oklch(0.53 0.2 262);
+  --brand-hover: oklch(0.48 0.2 262);
   --brand-fg: oklch(0.99 0 0);
-  --brand-soft: oklch(0.96 0.03 264);
-  --brand-line: oklch(0.85 0.08 264);
+  --brand-soft: oklch(0.955 0.03 262);
+  --brand-line: oklch(0.84 0.08 262);
 
-  --ok: oklch(0.49 0.13 152);
-  --ok-soft: oklch(0.96 0.04 152);
-  --ok-line: oklch(0.84 0.09 152);
-  --bad: oklch(0.51 0.19 27);
-  --bad-soft: oklch(0.96 0.025 27);
-  --bad-line: oklch(0.84 0.08 27);
+  --ok: oklch(0.49 0.13 155);
+  --ok-soft: oklch(0.955 0.045 155);
+  --ok-line: oklch(0.84 0.09 155);
+  --bad: oklch(0.51 0.19 25);
+  --bad-soft: oklch(0.96 0.025 25);
+  --bad-line: oklch(0.84 0.08 25);
   --warn: oklch(0.5 0.115 62);
   --warn-soft: oklch(0.97 0.04 85);
   --warn-line: oklch(0.86 0.09 80);
 
-  --signal-hi: oklch(0.62 0.19 155);
-  --signal-lo: oklch(0.8 0.01 262);
+  --signal-hi: oklch(0.6 0.17 155);
+  --signal-lo: oklch(0.8 0.01 265);
 
-  --ring: oklch(0.55 0.21 264 / 0.45);
-  --shadow-color: 220 30% 10%;
-  --grid-dot: oklch(0.2 0.01 262 / 0.07);
+  --ring: oklch(0.55 0.2 262 / 0.45);
+  --shadow-color: 225 30% 12%;
+  --grid-dot: oklch(0.2 0.01 265 / 0.08);
+  --glow: oklch(0.62 0.2 262 / 0.28);
+  --stage: oklch(0.985 0.003 265);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: oklch(0.155 0.006 265);
-  --bg-subtle: oklch(0.175 0.007 265);
-  --surface: oklch(0.19 0.007 265);
-  --surface-raised: oklch(0.215 0.008 265);
-  --surface-sunken: oklch(0.165 0.006 265);
-  --line: oklch(0.28 0.009 265);
-  --line-strong: oklch(0.35 0.01 265);
-  --fg: oklch(0.95 0.004 265);
-  --fg-muted: oklch(0.72 0.01 265);
-  --fg-subtle: oklch(0.64 0.012 265);
-  --fg-inverse: oklch(0.17 0.006 265);
+  --bg: oklch(0.135 0.008 268);
+  --bg-subtle: oklch(0.155 0.009 268);
+  --surface: oklch(0.172 0.01 268);
+  --surface-raised: oklch(0.2 0.011 268);
+  --surface-sunken: oklch(0.15 0.009 268);
+  --line: oklch(1 0 0 / 0.075);
+  --line-strong: oklch(1 0 0 / 0.14);
+  --fg: oklch(0.97 0.004 268);
+  --fg-muted: oklch(0.75 0.012 268);
+  --fg-subtle: oklch(0.63 0.014 268);
+  --fg-inverse: oklch(0.16 0.008 268);
 
-  --brand: oklch(0.68 0.17 264);
-  --brand-hover: oklch(0.73 0.16 264);
-  --brand-fg: oklch(0.15 0.02 264);
-  --brand-soft: oklch(0.27 0.06 264);
-  --brand-line: oklch(0.42 0.12 264);
+  --brand: oklch(0.71 0.15 260);
+  --brand-hover: oklch(0.77 0.13 260);
+  --brand-fg: oklch(0.15 0.03 262);
+  --brand-soft: oklch(0.26 0.06 262);
+  --brand-line: oklch(0.43 0.11 262);
 
-  --ok: oklch(0.74 0.15 152);
-  --ok-soft: oklch(0.26 0.05 152);
-  --ok-line: oklch(0.42 0.09 152);
-  --bad: oklch(0.71 0.17 25);
-  --bad-soft: oklch(0.27 0.06 25);
+  --ok: oklch(0.78 0.15 155);
+  --ok-soft: oklch(0.25 0.05 155);
+  --ok-line: oklch(0.42 0.09 155);
+  --bad: oklch(0.72 0.17 25);
+  --bad-soft: oklch(0.26 0.06 25);
   --bad-line: oklch(0.45 0.12 25);
-  --warn: oklch(0.8 0.13 80);
-  --warn-soft: oklch(0.28 0.05 80);
+  --warn: oklch(0.82 0.13 80);
+  --warn-soft: oklch(0.27 0.05 80);
   --warn-line: oklch(0.47 0.09 80);
 
-  --signal-hi: oklch(0.78 0.17 155);
-  --signal-lo: oklch(0.4 0.012 265);
+  --signal-hi: oklch(0.8 0.16 155);
+  --signal-lo: oklch(0.38 0.012 268);
 
-  --ring: oklch(0.68 0.17 264 / 0.5);
-  --shadow-color: 230 40% 2%;
-  --grid-dot: oklch(0.95 0.01 265 / 0.06);
+  --ring: oklch(0.71 0.15 260 / 0.5);
+  --shadow-color: 235 45% 2%;
+  --grid-dot: oklch(1 0 0 / 0.06);
+  --glow: oklch(0.65 0.18 260 / 0.35);
+  --stage: oklch(0.115 0.01 268);
 }
 
 @theme inline {
@@ -114,6 +118,8 @@
   --color-signal-hi: var(--signal-hi);
   --color-signal-lo: var(--signal-lo);
   --color-ring: var(--ring);
+  --color-glow: var(--glow);
+  --color-stage: var(--stage);
 }
 
 @theme {
@@ -122,9 +128,12 @@
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
-  --text-display: clamp(2.6rem, 1.4rem + 4.6vw, 4.75rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.04em;
+  --text-display: clamp(2.9rem, 1.2rem + 6.2vw, 6.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
+  --text-title--line-height: 1.04;
+  --text-title--letter-spacing: -0.035em;
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -147,6 +156,9 @@
   --animate-pulse-ring: pulse-ring 2.4s var(--ease-out) infinite;
   --animate-fade-in: fade-in 240ms var(--ease-out) both;
   --animate-wire: wire-flow 0.9s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 7s var(--ease-in-out) infinite;
+  --animate-beam: beam 4.5s linear infinite;
 
   @keyframes shimmer {
     from {
@@ -165,6 +177,25 @@
     }
     100% {
       box-shadow: 0 0 0 0 color-mix(in oklch, currentColor 0%, transparent);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes beam {
+    to {
+      --beam-angle: 360deg;
     }
   }
   @keyframes wire-flow {
@@ -264,6 +295,88 @@
     );
     background-size: 250% 100%;
     animation: var(--animate-shimmer);
+  }
+}
+
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer utilities {
+  /* frosted surfaces: floating header, overlays, cards on imagery */
+  .glass {
+    background: color-mix(in oklch, var(--surface) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  }
+  /* a 1px border that fades from the brand at the top to the hairline at the bottom */
+  .border-gradient {
+    position: relative;
+    isolation: isolate;
+  }
+  .border-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg, color-mix(in oklch, var(--brand) 60%, transparent), var(--line) 55%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* a light that travels around a card's edge */
+  .border-beam::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--beam-angle), transparent 0 78%, var(--brand) 88%, transparent 96%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: var(--animate-beam);
+    pointer-events: none;
+  }
+  /* film grain on immersive sections, generated inline (no network) */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .text-gradient {
+    background: linear-gradient(180deg, var(--fg) 30%, color-mix(in oklch, var(--fg) 55%, transparent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-brand {
+    background: linear-gradient(100deg, var(--brand) 10%, oklch(0.78 0.13 200) 60%, var(--signal-hi) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow-brand {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--brand) 40%, transparent),
+      0 8px 40px -8px var(--glow);
+  }
+  .mask-radial {
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
 }
 
