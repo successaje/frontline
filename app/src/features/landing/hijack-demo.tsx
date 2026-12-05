@@ -36,7 +36,11 @@ export function HijackDemo({ className }: { className?: string }) {
       <motion.div
         aria-hidden
         className="pointer-events-none absolute -inset-10 -z-10 rounded-[48px] blur-3xl"
-        animate={{ background: bad ? 'radial-gradient(closest-side, var(--bad-soft), transparent)' : 'radial-gradient(closest-side, var(--brand-soft), transparent)' }}
+        animate={{
+          background: bad
+            ? 'radial-gradient(closest-side, var(--bad-soft), transparent)'
+            : 'radial-gradient(closest-side, var(--brand-soft), transparent)',
+        }}
         transition={{ duration: 0.8 }}
       />
       <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xl">
@@ -60,7 +64,13 @@ export function HijackDemo({ className }: { className?: string }) {
           >
             {bad ? <ShieldAlert className="size-3.5" /> : <ShieldCheck className="size-3.5" />}
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={mode} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
+              <motion.span
+                key={mode}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+              >
                 {bad ? 'Mismatch' : 'Verified'}
               </motion.span>
             </AnimatePresence>
@@ -78,12 +88,14 @@ export function HijackDemo({ className }: { className?: string }) {
               ].map(([l, v, t]) => (
                 <div key={l} className="rounded-lg border border-line px-3 py-2">
                   <p className="text-[11px] text-fg-subtle">{l}</p>
-                  <p className="flex items-baseline justify-between font-mono text-lg tabular">
+                  <p className="tabular flex items-baseline justify-between font-mono text-lg">
                     {v} <span className="font-sans text-xs font-semibold text-fg">{t}</span>
                   </p>
                 </div>
               ))}
-              <div className="flex h-9 items-center justify-center rounded-lg bg-brand text-[13px] font-semibold text-brand-fg">Swap</div>
+              <div className="flex h-9 items-center justify-center rounded-lg bg-brand text-[13px] font-semibold text-brand-fg">
+                Swap
+              </div>
             </div>
 
             {/* wallet popup */}
@@ -106,7 +118,9 @@ export function HijackDemo({ className }: { className?: string }) {
                     </span>
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-bad">Signing blocked</p>
-                      <p className="text-[12px] leading-snug text-fg-muted">Page doesn’t match its approved release.</p>
+                      <p className="text-[12px] leading-snug text-fg-muted">
+                        Page doesn’t match its approved release.
+                      </p>
                     </div>
                   </div>
                 ) : (
@@ -116,7 +130,9 @@ export function HijackDemo({ className }: { className?: string }) {
                     </span>
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold">Confirm swap</p>
-                      <p className="text-[12px] leading-snug text-fg-muted">Verified release v1 of 1.2.455.tape</p>
+                      <p className="text-[12px] leading-snug text-fg-muted">
+                        Verified release v1 of 1.2.455.tape
+                      </p>
                     </div>
                   </div>
                 )}
@@ -145,7 +161,11 @@ export function HijackDemo({ className }: { className?: string }) {
                   >
                     <FileCode2 className="size-3.5 shrink-0 text-fg-subtle" />
                     <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]">{f.path}</span>
-                    {differs ? <X className="size-3.5 shrink-0 text-bad" strokeWidth={2.5} /> : <Check className="size-3.5 shrink-0 text-ok" strokeWidth={2.5} />}
+                    {differs ? (
+                      <X className="size-3.5 shrink-0 text-bad" strokeWidth={2.5} />
+                    ) : (
+                      <Check className="size-3.5 shrink-0 text-ok" strokeWidth={2.5} />
+                    )}
                   </motion.li>
                 )
               })}
@@ -161,16 +181,21 @@ export function HijackDemo({ className }: { className?: string }) {
                   >
                     <div className="flex items-center gap-2 rounded-md border border-bad-line bg-bad-soft px-2.5 py-1.5">
                       <FileCode2 className="size-3.5 shrink-0 text-bad" />
-                      <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-bad">connect-helper.91ab3f.js</span>
+                      <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-bad">
+                        connect-helper.91ab3f.js
+                      </span>
                       <span className="shrink-0 text-[10.5px] font-medium text-bad">not approved</span>
                     </div>
                   </motion.li>
                 )}
               </AnimatePresence>
             </ul>
-            <motion.div layout className="mt-4 rounded-lg border border-line bg-surface-sunken p-3 text-[12px] leading-relaxed text-fg-muted">
-              Approved by circuit <span className="font-mono text-fg">1.2.455.tape</span>: 2 of 3 signers after 48 hours. Read from X Layer at
-              one block by two independent RPC operators.
+            <motion.div
+              layout
+              className="mt-4 rounded-lg border border-line bg-surface-sunken p-3 text-[12px] leading-relaxed text-fg-muted"
+            >
+              Approved by circuit <span className="font-mono text-fg">1.2.455.tape</span>: 2 of 3 signers
+              after 48 hours. Read from X Layer at one block by two independent RPC operators.
             </motion.div>
           </div>
         </div>
