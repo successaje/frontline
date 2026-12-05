@@ -1,7 +1,15 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Suspense, useEffect, useState } from 'react'
-import { isRouteErrorResponse, Link, ScrollRestoration, useLocation, useNavigation, useOutlet, useRouteError } from 'react-router'
+import {
+  isRouteErrorResponse,
+  Link,
+  ScrollRestoration,
+  useLocation,
+  useNavigation,
+  useOutlet,
+  useRouteError,
+} from 'react-router'
 import { CommandPaletteProvider } from '@/components/layout/command-palette'
 import { SiteFooter, SiteHeader } from '@/components/layout/site-shell'
 import { Button } from '@/components/ui/button'
@@ -64,7 +72,8 @@ export function RootLayout() {
       <div className={cn('flex min-h-dvh flex-col', stage && 'dark bg-stage text-fg')}>
         <SkipLink />
         <RouteProgress />
-        <SiteHeader stage={stage} />
+        {/* the designer is a full-bleed tool with its own top bar */}
+        {!workspace && <SiteHeader stage={stage} />}
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -100,7 +109,11 @@ export function RouteError() {
             icon={<AlertTriangle />}
             title={notFound ? 'Page not found' : 'Something went wrong'}
             description={
-              notFound ? 'There is nothing at this address.' : error instanceof Error ? error.message : 'An unexpected error stopped this page from rendering.'
+              notFound
+                ? 'There is nothing at this address.'
+                : error instanceof Error
+                  ? error.message
+                  : 'An unexpected error stopped this page from rendering.'
             }
             action={
               <div className="flex gap-2">
