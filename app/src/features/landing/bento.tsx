@@ -134,7 +134,7 @@ function Watchtower() {
             {it.ok ? (
               <Check className="size-3.5 text-ok" strokeWidth={3} />
             ) : (
-              <span className="rounded bg-bad px-1.5 py-0.5 text-[10.5px] font-semibold text-white">
+              <span className="rounded border border-bad-line bg-bad-soft px-1.5 py-0.5 text-[10.5px] font-semibold text-bad">
                 VETO
               </span>
             )}

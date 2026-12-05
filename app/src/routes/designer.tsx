@@ -469,7 +469,7 @@ export default function DesignerPage() {
                 variant="ghost"
                 size="sm"
                 className="tabular w-[74px] justify-between px-2 font-mono text-[12px]"
-                aria-label="Zoom"
+                aria-label={`Zoom, ${Math.round(vp.view.k * 100)}%`}
               >
                 {Math.round(vp.view.k * 100)}% <ChevronDown className="size-3.5" />
               </Button>
@@ -803,7 +803,7 @@ function SimBar({
         <div
           className={cn(
             'flex h-8 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[12.5px] font-semibold transition-colors',
-            out ? 'bg-ok text-white' : 'bg-bg-subtle text-fg-muted',
+            out ? 'bg-ok text-fg-inverse' : 'bg-bg-subtle text-fg-muted',
           )}
           aria-live="polite"
         >

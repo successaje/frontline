@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { LogoMark } from '@/components/brand/logo'
@@ -147,12 +147,15 @@ function Word({
   word,
   range,
   progress,
+  still,
 }: {
   word: string
   range: [number, number]
   progress: MotionValue<number>
+  still: boolean
 }) {
-  const opacity = useTransform(progress, range, [0.16, 1])
+  const lit = useTransform(progress, range, [0.16, 1])
+  const opacity = still ? 1 : lit
   return (
     <motion.span style={{ opacity }} className="inline-block whitespace-pre">
       {word}{' '}
@@ -168,6 +171,7 @@ export function Statement() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 45%'] })
   const words = STATEMENT.split(' ')
+  const still = !!useReducedMotion() // no scroll-linked dimming: the statement reads at full contrast
   return (
     <section className="relative">
       <Container className="max-w-5xl py-28 sm:py-36">
@@ -177,6 +181,7 @@ export function Statement() {
         >
           {words.map((w, i) => (
             <Word
+              still={still}
               key={i}
               word={w}
               progress={scrollYProgress}

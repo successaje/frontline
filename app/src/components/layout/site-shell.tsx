@@ -23,7 +23,16 @@ import { Link, NavLink } from 'react-router'
 import { GitHubIcon } from '@/components/brand/icons'
 import { Logo, LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogTrigger, Menu, MenuContent, MenuItem, MenuTrigger, SheetContent, Tooltip } from '@/components/ui/overlays'
+import {
+  Dialog,
+  DialogTrigger,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  SheetContent,
+  Tooltip,
+} from '@/components/ui/overlays'
 import { Badge, Container, Kbd } from '@/components/ui/primitives'
 import { IS_FORK, NETWORK } from '@/config/network'
 import { useTheme } from '@/lib/theme'
@@ -41,15 +50,50 @@ export const NAV = [
 ]
 
 const PRODUCT = [
-  { to: '/check', icon: ShieldCheck, title: 'Check a site', body: 'Verify any protected frontend against its approved release.' },
-  { to: '/designer', icon: Workflow, title: 'Policy designer', body: 'Design the circuit that approves your releases.' },
-  { to: '/console', icon: LayoutDashboard, title: 'Console', body: 'Propose, approve, execute and upload releases.' },
-  { to: '/docs#extension', icon: Puzzle, title: 'Browser extension', body: 'Hold signatures until the page is verified.' },
+  {
+    to: '/check',
+    icon: ShieldCheck,
+    title: 'Check a site',
+    body: 'Verify any protected frontend against its approved release.',
+  },
+  {
+    to: '/designer',
+    icon: Workflow,
+    title: 'Policy designer',
+    body: 'Design the circuit that approves your releases.',
+  },
+  {
+    to: '/console',
+    icon: LayoutDashboard,
+    title: 'Console',
+    body: 'Propose, approve, execute and upload releases.',
+  },
+  {
+    to: '/docs#extension',
+    icon: Puzzle,
+    title: 'Browser extension',
+    body: 'Hold signatures until the page is verified.',
+  },
 ]
 const DEVELOPERS = [
-  { to: '/docs', icon: BookOpen, title: 'Documentation', body: 'How releases are approved, published and checked.' },
-  { to: '/docs#cli', icon: Terminal, title: 'CLI', body: 'Build, propose and verify from your terminal or CI.' },
-  { to: '/docs#wallets', icon: Wallet, title: 'Wallet integration', body: 'One zero-dependency verifier for wallets.' },
+  {
+    to: '/docs',
+    icon: BookOpen,
+    title: 'Documentation',
+    body: 'How releases are approved, published and checked.',
+  },
+  {
+    to: '/docs#cli',
+    icon: Terminal,
+    title: 'CLI',
+    body: 'Build, propose and verify from your terminal or CI.',
+  },
+  {
+    to: '/docs#wallets',
+    icon: Wallet,
+    title: 'Wallet integration',
+    body: 'One zero-dependency verifier for wallets.',
+  },
   { href: REPO, icon: Code2, title: 'Source code', body: 'Contracts, app, CLI and extension. MIT.' },
 ]
 
@@ -73,7 +117,11 @@ export function ThemeMenu() {
             ['system', 'System', Monitor],
           ] as const
         ).map(([v, label, I]) => (
-          <MenuItem key={v} onSelect={() => setPreference(v)} className={cn(preference === v && 'font-medium')}>
+          <MenuItem
+            key={v}
+            onSelect={() => setPreference(v)}
+            className={cn(preference === v && 'font-medium')}
+          >
             <I /> {label}
             {preference === v && <span className="ml-auto size-1.5 rounded-full bg-brand" />}
           </MenuItem>
@@ -99,7 +147,13 @@ export function NetworkBadge() {
   )
 }
 
-function MegaLink({ item, onPick }: { item: (typeof PRODUCT)[number] | (typeof DEVELOPERS)[number]; onPick?: () => void }) {
+function MegaLink({
+  item,
+  onPick,
+}: {
+  item: (typeof PRODUCT)[number] | (typeof DEVELOPERS)[number]
+  onPick?: () => void
+}) {
   const inner = (
     <>
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-sunken text-fg-muted transition-colors group-hover:border-brand-line group-hover:text-brand">
@@ -114,7 +168,8 @@ function MegaLink({ item, onPick }: { item: (typeof PRODUCT)[number] | (typeof D
       </span>
     </>
   )
-  const cls = 'group flex gap-3 rounded-xl p-3 transition-colors outline-none hover:bg-bg-subtle focus-visible:bg-bg-subtle'
+  const cls =
+    'group flex gap-3 rounded-xl p-3 transition-colors outline-none hover:bg-bg-subtle focus-visible:bg-bg-subtle'
   return (
     <NavigationMenu.Link asChild onSelect={onPick}>
       {'href' in item && item.href ? (
@@ -146,11 +201,16 @@ function DesktopNav() {
           <NavigationMenu.Item key={label}>
             <NavigationMenu.Trigger className={triggerCls}>
               {label}
-              <ChevronDown className="size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden />
+              <ChevronDown
+                className="size-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180"
+                aria-hidden
+              />
             </NavigationMenu.Trigger>
-            <NavigationMenu.Content className="data-[motion=from-start]:animate-in data-[motion=from-start]:fade-in data-[motion=from-start]:slide-in-from-left-4 data-[motion=from-end]:animate-in data-[motion=from-end]:fade-in data-[motion=from-end]:slide-in-from-right-4 data-[motion=to-start]:animate-out data-[motion=to-start]:fade-out data-[motion=to-end]:animate-out data-[motion=to-end]:fade-out">
+            <NavigationMenu.Content className="data-[motion=from-end]:animate-in data-[motion=from-end]:fade-in data-[motion=from-end]:slide-in-from-right-4 data-[motion=from-start]:animate-in data-[motion=from-start]:fade-in data-[motion=from-start]:slide-in-from-left-4 data-[motion=to-end]:animate-out data-[motion=to-end]:fade-out data-[motion=to-start]:animate-out data-[motion=to-start]:fade-out">
               <div className="w-[560px] p-2">
-                <p className="px-3 pt-2 pb-1 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">{caption}</p>
+                <p className="px-3 pt-2 pb-1 text-[11px] font-medium tracking-wide text-fg-subtle uppercase">
+                  {caption}
+                </p>
                 <div className="grid grid-cols-2 gap-0.5">
                   {items.map((it) => (
                     <MegaLink key={it.title} item={it} />
@@ -174,7 +234,7 @@ function DesktopNav() {
         ))}
       </NavigationMenu.List>
       <div className="absolute top-full left-1/2 -translate-x-1/2 pt-3">
-        <NavigationMenu.Viewport className="relative h-(--radix-navigation-menu-viewport-height) w-(--radix-navigation-menu-viewport-width) origin-top overflow-hidden rounded-2xl border border-line-strong bg-surface-raised shadow-xl transition-[width,height] duration-300 ease-out data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.97]" />
+        <NavigationMenu.Viewport className="relative h-(--radix-navigation-menu-viewport-height) w-(--radix-navigation-menu-viewport-width) origin-top overflow-hidden rounded-2xl border border-line-strong bg-surface-raised shadow-xl transition-[width,height] duration-300 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97]" />
       </div>
     </NavigationMenu.Root>
   )
@@ -186,12 +246,13 @@ function SearchButton() {
     <button
       type="button"
       onClick={open}
-      aria-label="Search (Command K)"
       className="hidden h-9 items-center gap-2 rounded-full border border-line bg-surface-sunken/60 pr-1.5 pl-3 text-[13px] text-fg-subtle transition-colors outline-none hover:border-line-strong hover:text-fg-muted focus-visible:ring-[3px] focus-visible:ring-ring lg:inline-flex"
     >
       <Search className="size-3.5" />
-      <span className="pr-6">Search</span>
-      <span className="flex gap-0.5">
+      <span className="pr-6">
+        Search<span className="sr-only"> (Command K)</span>
+      </span>
+      <span className="flex gap-0.5" aria-hidden>
         <Kbd className="h-[22px]">⌘</Kbd>
         <Kbd className="h-[22px]">K</Kbd>
       </span>
@@ -217,10 +278,16 @@ export function SiteHeader({ stage = false }: { stage?: boolean }) {
         <div
           className={cn(
             'mx-auto flex h-[58px] max-w-6xl items-center gap-4 rounded-full border px-2.5 pl-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300',
-            scrolled || !stage ? 'glass border-line shadow-lg shadow-black/5' : 'border-transparent bg-transparent',
+            scrolled || !stage
+              ? 'glass border-line shadow-lg shadow-black/5'
+              : 'border-transparent bg-transparent',
           )}
         >
-          <Link to="/" className="shrink-0 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring" aria-label="Frontline home">
+          <Link
+            to="/"
+            className="shrink-0 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            aria-label="Frontline home"
+          >
             <Logo />
           </Link>
           <div className="flex flex-1 justify-center">
@@ -228,7 +295,13 @@ export function SiteHeader({ stage = false }: { stage?: boolean }) {
           </div>
           <div className="flex items-center gap-1.5">
             <SearchButton />
-            <Button variant="ghost" size="icon-sm" className="rounded-full lg:hidden" aria-label="Search" onClick={openPalette}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full lg:hidden"
+              aria-label="Search"
+              onClick={openPalette}
+            >
               <Search />
             </Button>
             <NetworkBadge />
@@ -244,7 +317,12 @@ export function SiteHeader({ stage = false }: { stage?: boolean }) {
             )}
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="icon-sm" className="rounded-full md:hidden" aria-label="Open menu">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="rounded-full md:hidden"
+                  aria-label="Open menu"
+                >
                   <MenuIcon />
                 </Button>
               </DialogTrigger>
@@ -256,7 +334,12 @@ export function SiteHeader({ stage = false }: { stage?: boolean }) {
                       to={n.to}
                       end
                       onClick={() => setOpen(false)}
-                      className={({ isActive }) => cn('rounded-lg px-3 py-2.5 text-[15px] font-medium', isActive ? 'bg-bg-subtle text-fg' : 'text-fg-muted')}
+                      className={({ isActive }) =>
+                        cn(
+                          'rounded-lg px-3 py-2.5 text-[15px] font-medium',
+                          isActive ? 'bg-bg-subtle text-fg' : 'text-fg-muted',
+                        )
+                      }
                     >
                       {n.label}
                     </NavLink>
@@ -282,7 +365,12 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
         {links.map(([href, label]) => (
           <li key={href + label}>
             {href.startsWith('http') ? (
-              <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[14px] text-fg-muted transition-colors hover:text-fg">
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-[14px] text-fg-muted transition-colors hover:text-fg"
+              >
                 {label} <ArrowUpRight className="size-3 opacity-60" />
               </a>
             ) : (
@@ -305,7 +393,8 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
         <div className="space-y-5">
           <Logo />
           <p className="max-w-xs text-[14px] leading-relaxed text-fg-muted">
-            Frontend releases approved by an on-chain circuit, and checked in the wallet before anyone signs. Built on TapeOut and X Layer DeWEB.
+            Frontend releases approved by an on-chain circuit, and checked in the wallet before anyone signs.
+            Built on TapeOut and X Layer DeWEB.
           </p>
           <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] text-fg-muted">
             <span className="relative flex size-2">
@@ -344,13 +433,21 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
       </Container>
       <Container className="flex flex-col gap-3 border-t border-line py-6 text-[12.5px] text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
         <p>© 2026 Frontline · MIT licensed · Published to X Layer DeWEB, approved by its own circuit.</p>
-        <a href={REPO} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-fg">
+        <a
+          href={REPO}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 transition-colors hover:text-fg"
+        >
           <GitHubIcon className="size-3.5" /> successaje/frontline
         </a>
       </Container>
       {/* oversized wordmark, cropped by the page edge */}
-      <div aria-hidden className="pointer-events-none relative h-[clamp(70px,15vw,200px)] overflow-hidden select-none">
-        <div className="absolute inset-x-0 -bottom-[0.32em] flex items-end justify-center gap-[0.08em] text-[clamp(110px,23vw,320px)] leading-none font-semibold tracking-[-0.06em] text-gradient opacity-[0.12]">
+      <div
+        aria-hidden
+        className="pointer-events-none relative h-[clamp(70px,15vw,200px)] overflow-hidden select-none"
+      >
+        <div className="text-gradient absolute inset-x-0 -bottom-[0.32em] flex items-end justify-center gap-[0.08em] text-[clamp(110px,23vw,320px)] leading-none font-semibold tracking-[-0.06em] opacity-[0.12]">
           <LogoMark className="size-[0.72em] opacity-80 grayscale" title="" />
           Frontline
         </div>

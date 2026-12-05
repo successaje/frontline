@@ -294,7 +294,7 @@ export function Story() {
                       <span
                         className={cn(
                           'text-[15px] transition-colors',
-                          active ? 'text-fg-muted' : 'text-fg-subtle/70',
+                          active ? 'text-fg-muted' : 'text-fg-subtle',
                         )}
                       >
                         {s.lead}
