@@ -49,7 +49,7 @@ One web app for everyone involved, fully self-contained so it can be published t
 | | |
 |---|---|
 | **Check a site** (`/check`) | Anyone enters a domain or on-chain name. The seven verification steps tick off live as two RPC operators agree; then the approved release with every file hash, the rule in plain language, and who can change it. |
-| **Policy designer** (`/designer`) | Pick signers, threshold and fast path. The rule compiles to a TapeOut NAND circuit, is checked on every input, and animates live: flip an input and watch the signal travel through the gates. Export for the deploy script. |
+| **Policy designer** (`/designer`) | A design-tool workspace for the release rule. Pick a template or set signers, threshold and fast path; the rule compiles to a TapeOut NAND circuit and is checked on every input. Pan and zoom the circuit, select any gate to see its live truth table and which inputs decide it, flip inputs and watch the signal travel, or run every case against the truth table. Export the policy for the deploy script. |
 | **Console** (`/console/:name`) | For protocol teams: proposals with the exact bits the gate sends to `eval` (cross-checked against the chain), approve, revoke, veto and execute by role, countdowns on chain time; drop a build folder to propose a release with a diff against the live one; resumable uploads to DeWEB; policy view with an on-chain re-evaluation of every input; settings as proposals. |
 | **Docs** (`/docs`) | Setup with real costs, CLI, wallet integration, security model, addresses. |
 
