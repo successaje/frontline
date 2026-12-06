@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Script, console2} from "forge-std/Script.sol";
+import {VmSafe} from "forge-std/Vm.sol";
 import {FrontlineGate} from "../src/FrontlineGate.sol";
 import {FrontlineFactory} from "../src/FrontlineFactory.sol";
 import {XLayer} from "../src/XLayer.sol";
@@ -18,6 +19,7 @@ interface IERC20 {
     function approve(address, uint256) external returns (bool);
     function allowance(address, address) external view returns (uint256);
     function balanceOf(address) external view returns (uint256);
+    function decimals() external view returns (uint8);
 }
 
 /// Sets a protocol up on X Layer in one run:
@@ -77,6 +79,7 @@ contract Deploy is Script {
         address cpuAddr = vm.envOr("CPU_ADDRESS", address(0));
         if (cpuAddr == address(0)) {
             cpuIndex = TAPE.cpuCount();
+            _needs(IERC20(TAPE.bem()), TAPE.deployFee(), "the processor deploy fee");
             IERC20(TAPE.bem()).approve(address(TAPE), TAPE.deployFee());
             TAPE.createCPU("Frontline", "FRONT", "Release-approval circuits for DeFi frontends", 1_000_000_000, 0);
             cpu = ICircuits(TAPE.cpuAt(cpuIndex));
@@ -92,6 +95,14 @@ contract Deploy is Script {
         ITransistors tr = ITransistors(cpu.transistors());
         uint256 need = netlist.length / 7;
         uint256 have = tr.balanceOf(deployer, 0);
+        // everything paid in OKB from here: tape-out, the container and its on-chain name
+        uint256 months = vm.envOr("BIND_MONTHS", uint256(120));
+        uint256 okb = cpu.TAPEOUT_FEE() + OPENER.FEE() + BINDING.monthlyFee() * months;
+        require(
+            deployer.balance >= okb,
+            string.concat("not enough OKB: tape-out, container and name need ", _fmt(okb, 18), " OKB plus gas; ", vm.toString(deployer), " has ", _fmt(deployer.balance, 18))
+        );
+        if (have < need) _needs(IERC20(TAPE.bem()), tr.mintPrice() * (need - have), "the NAND transistors");
         if (have < need) {
             // Processors created by the current factory sell transistors for BEM. For an older
             // processor, mint its transistors yourself first (they may be priced in OKB).
@@ -119,6 +130,24 @@ contract Deploy is Script {
         cpu.safeTransferFrom(deployer, address(gate), circuitId);
     }
 
+    /// fail before broadcasting anything, with the amount in words rather than a raw ERC-20 revert
+    function _needs(IERC20 token, uint256 amount, string memory what) internal view {
+        uint256 bal = token.balanceOf(deployer);
+        require(
+            bal >= amount,
+            string.concat("not enough BEM for ", what, ": need ", _fmt(amount, token.decimals()), " BEM; ", vm.toString(deployer), " has ", _fmt(bal, token.decimals()))
+        );
+    }
+
+    function _fmt(uint256 amount, uint8 decimals) internal pure returns (string memory) {
+        uint256 unit = 10 ** decimals;
+        uint256 frac = ((amount % unit) * 1e6) / unit; // 6 places is plenty for fees
+        bytes memory f = bytes(vm.toString(frac + 1e6)); // leading 1 keeps the zero padding
+        bytes memory six = new bytes(6);
+        for (uint256 i; i < 6; i++) six[i] = f[i + 1];
+        return string.concat(vm.toString(amount / unit), ".", string(six));
+    }
+
     function _report() internal {
         console2.log("on-chain name     ", name);
         console2.log("processor         ", address(cpu), cpuIndex);
@@ -138,6 +167,11 @@ contract Deploy is Script {
         vm.serializeAddress(k, "guardians", guardians);
         vm.serializeUint(k, "delay", delay);
         string memory json = vm.serializeAddress(k, "gate", address(gate));
+        // a simulation's addresses are not real: never let the app pick them up as a deployment
+        if (vm.isContext(VmSafe.ForgeContext.ScriptDryRun)) {
+            console2.log("dry run: nothing broadcast, deployments/ left untouched");
+            return;
+        }
         vm.writeJson(json, string.concat("../deployments/", vm.envOr("DEPLOYMENT_NAME", vm.toString(block.chainid)), ".json"));
     }
 }
