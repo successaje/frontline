@@ -16,7 +16,10 @@ function devAccount(role: string, address: Address) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params }),
     })
-    const j = (await res.json()) as { result?: unknown; error?: { message: string; code: number; data?: unknown } }
+    const j = (await res.json()) as {
+      result?: unknown
+      error?: { message: string; code: number; data?: unknown }
+    }
     if (j.error) throw Object.assign(new Error(j.error.message), { code: j.error.code, data: j.error.data })
     return j.result
   }
@@ -77,7 +80,9 @@ function devAccount(role: string, address: Address) {
 const devConnectors =
   IS_FORK && DEPLOYMENT
     ? [
-        ...DEPLOYMENT.signers.map((s, i) => devAccount(['Alice', 'Bob', 'Carol', 'Dave', 'Erin'][i] ?? `Signer ${i}`, s)),
+        ...DEPLOYMENT.signers.map((s, i) =>
+          devAccount(['Alice', 'Bob', 'Carol', 'Dave', 'Erin'][i] ?? `Signer ${i}`, s),
+        ),
         ...DEPLOYMENT.guardians.map((g, i) => devAccount(i === 0 ? 'Guardian' : `Guardian ${i + 1}`, g)),
       ]
     : []
@@ -86,6 +91,9 @@ export const wagmiConfig = createConfig({
   chains: [chain],
   connectors: [injected(), ...devConnectors],
   multiInjectedProviderDiscovery: true,
+  // receipts: the fork mines instantly and X Layer produces blocks every second or so; the 4 s
+  // default made every confirmed transaction feel slow
+  pollingInterval: IS_FORK ? 250 : 1_500,
   transports: { [chain.id]: http(RPC_URL, { batch: { wait: 16 } }) },
 })
 
