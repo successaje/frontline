@@ -1,4 +1,12 @@
-import { AlertTriangle, ArrowUpRight, FileStack, LayoutDashboard, ListChecks, Settings2, Workflow } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  FileStack,
+  LayoutDashboard,
+  ListChecks,
+  Settings2,
+  Workflow,
+} from 'lucide-react'
 import { motion } from 'motion/react'
 import { createContext, useContext } from 'react'
 import { Link, NavLink, Outlet, useParams } from 'react-router'
@@ -52,13 +60,39 @@ const TABS = [
   { to: 'settings', label: 'Settings', icon: Settings2 },
 ]
 
+/** The console's shape while the gate loads: no layout jump, and no footer filling an empty page. */
 function HeaderSkeleton() {
   return (
-    <Container className="space-y-3 py-8">
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-4 w-96 max-w-full" />
-    </Container>
+    <div aria-busy className="min-h-[calc(100svh-5rem)]">
+      <span className="sr-only">Loading the gate</span>
+      <div className="border-b border-line">
+        <Container className="pt-8">
+          <div className="flex items-center gap-4">
+            <Skeleton className="size-12 rounded-xl" />
+            <div className="space-y-2">
+              <Skeleton className="h-7 w-48" />
+              <Skeleton className="h-4 w-72 max-w-full" />
+            </div>
+          </div>
+          <div className="mt-7 flex gap-6 pb-3">
+            {[64, 80, 70, 52, 66].map((w, i) => (
+              <Skeleton key={i} className="h-4" style={{ width: w }} />
+            ))}
+          </div>
+        </Container>
+      </div>
+      <Container className="space-y-6 py-8">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[92px] rounded-xl" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </div>
+      </Container>
+    </div>
   )
 }
 
@@ -104,7 +138,8 @@ export default function ConsoleLayout() {
     )
   if (!id.data || !st.data) return <HeaderSkeleton />
 
-  const open = props.data?.filter((p) => ['ready', 'waiting', 'needs-approvals'].includes(p.info.status)).length ?? 0
+  const open =
+    props.data?.filter((p) => ['ready', 'waiting', 'needs-approvals'].includes(p.info.status)).length ?? 0
   const label = pin?.label ?? id.data.name
   const ctx: ConsoleCtx = {
     identity: id.data,
@@ -194,7 +229,9 @@ export default function ConsoleLayout() {
                     <t.icon />
                     {t.label}
                     {t.to === 'proposals' && open > 0 && (
-                      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-fg tabular">{open}</span>
+                      <span className="tabular flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-fg">
+                        {open}
+                      </span>
                     )}
                     {isActive && (
                       <motion.span
