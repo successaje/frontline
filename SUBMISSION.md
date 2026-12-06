@@ -2,6 +2,48 @@
 
 Draft answers for the submission form (deadline December 7, 2026, 23:59 UTC). Fill in the `TODO` lines after the mainnet deploy.
 
+## Launch checklist (in order, before December 7, 23:59 UTC)
+
+Everything below was rehearsed end to end on a fork of X Layer mainnet on December 6. Fees were read from mainnet that day; gas was 0.02 gwei.
+
+**You need:** Foundry, Node 22, and one X Layer wallet holding **at least 0.1 BEM and 0.1 OKB**. The deploy spends 0.1 BEM (processor fee) and 0.0813 OKB (0.0013 tape-out, 0.08 container, 0 for the name today) plus about 0.0003 OKB of gas. Publishing the app costs about 0.008 OKB more. Pick three signer addresses and one guardian. They can all be accounts in your own wallet: the first release uses the unanimous path, so all three approve once and it ships with no 48-hour wait.
+
+1. **Put the deployer key in a Foundry keystore yourself.** You type the key at the prompt; it is never written in plain text:
+
+   ```bash
+   cast wallet import frontline --interactive
+   ```
+
+2. **Dry run.** No key is used and nothing is sent. It simulates the whole deploy against live mainnet with your real balances, and stops with the exact amount if anything is short (for example `not enough BEM for the processor deploy fee: need 0.100000 BEM`):
+
+   ```bash
+   cd contracts && POLICY=../policies/2of3.json SIGNERS=0xSIGNER1,0xSIGNER2,0xSIGNER3 GUARDIANS=0xGUARDIAN DELAY=172800 forge script script/Deploy.s.sol --rpc-url xlayer --sender 0xYOUR_DEPLOYER
+   ```
+
+   Expect `Script ran successfully` and the name you will get (`1.2.494.tape` if nobody creates a processor before you).
+
+3. **Deploy.** The same command with your keystore and `--broadcast`. It writes `deployments/196.json` and prints the name, processor, circuit, container, factory and gate:
+
+   ```bash
+   cd contracts && POLICY=../policies/2of3.json SIGNERS=0xSIGNER1,0xSIGNER2,0xSIGNER3 GUARDIANS=0xGUARDIAN DELAY=172800 forge script script/Deploy.s.sol --rpc-url xlayer --account frontline --broadcast
+   ```
+
+4. **Build the app for DeWEB.** It reads `deployments/196.json`; hash URLs make every deep link work from the gateway:
+
+   ```bash
+   cd app && VITE_NETWORK=mainnet VITE_ROUTER=hash npm run build
+   ```
+
+5. **Publish the app through its own gate**, so the access link is Frontline protecting itself. Run the app locally against mainnet (`cd app && VITE_NETWORK=mainnet npm run dev`), open `/console/<your name>` and connect OKX Wallet with signer 1: **New release**, drop `app/dist`, propose v1. Switch the wallet to signers 2 and 3 and approve; **Execute** is enabled at once. Then **Releases → Upload** (about 33 transactions). Your keys stay in the wallet throughout. The same steps run from the CLI if you prefer (`build`, `propose`, `approve` twice, `execute`, `upload`; see the README), which is how they were rehearsed.
+
+6. **Check the access link** at `https://<id>-2-<processor>.tapekit.org/` (for `1.2.494.tape`: `https://1-2-494.tapekit.org/`). It should load the landing page, and `/#/check/<your name>` should show the release verified.
+
+7. **Fill in the addresses** below from `deployments/196.json`, and give the judges access to the private repository (add them as collaborators, or make it public for judging).
+
+8. **Video:** narrate over `.frontline/video/frontline-demo.mp4` (2:36, 1920×1080) using the outline at the end, upload it (YouTube unlisted or Google Drive), and paste the link into the form.
+
+9. **Submit the Google Form.**
+
 ## Product
 
 Frontline makes DeFi frontends that can't be hijacked. Each official release of a protocol's frontend is published to X Layer DeWEB under the protocol's TapeOut container. A release only becomes official when a small TapeOut circuit approves it on chain: for example, two of three team keys plus a 48-hour wait, with a guardian veto. A browser extension (and, the goal, OKX Wallet itself) compares what the normal domain is serving with the approved release and blocks signing before the user approves anything if they differ.
@@ -31,23 +73,26 @@ Frontline makes DeFi frontends that can't be hijacked. Each official release of 
 
 ## Addresses
 
-- Processor and circuit ID: `TODO` (Deploy.s.sol prints them; the fork run produced `1.2.455.tape`, processor #455, circuit #1)
+From `deployments/196.json` after step 3 of the checklist.
+
+- On-chain name: `TODO` (likely `1.2.494.tape`)
+- Processor (address and number) and circuit ID: `TODO`
 - FrontlineFactory: `TODO`
 - FrontlineGate: `TODO`
 - Container: `TODO`
-- Access link: `TODO`. Publish `app/dist` (built with `VITE_NETWORK=mainnet`) through Frontline itself, so the app is served from its own circuit's DeWEB container (`https://<id>-2-<processor>.tapekit.org/`), plus the extension download.
+- Access link: `TODO` (`https://<id>-2-<processor>.tapekit.org/`, the app served from its own circuit's DeWEB container, published in step 5)
 
 ## What was built during the event
 
 Everything in this repository: the circuit compiler and exhaustive checker, `FrontlineGate` and `FrontlineFactory`, the mainnet-fork tests against the real TapeOut contracts, the deploy script, the verifier, the CLI with watchtower, the MV3 extension, the DemoSwap hijack demo, and the web app:
 
 - **Check a site:** a public trust report for any pinned domain or on-chain name, verified live by two RPC operators.
-- **Policy designer:** compiles a release rule into a TapeOut circuit, checks every input, and animates it.
+- **Policy designer:** a design-tool workspace that compiles a release rule into a TapeOut circuit, checks every input, and lets you pan, zoom, select and run the circuit.
 - **Console:** protocol teams propose, approve, veto, execute and upload releases, with the circuit's exact inputs shown and cross-checked on chain.
 
 ## Demo video (under 3 minutes)
 
-`npm run video` records it from the real product (web app, extension, DemoSwap and the X Layer fork) with on-screen captions, and writes `.frontline/video/frontline-demo.mp4` (1920×1080, about 2:50). Narrate over it using the outline below. It publishes a release on the fork, so restart `npm run demo` afterwards.
+`npm run video` records it from the real product (web app, extension, DemoSwap and the X Layer fork) with on-screen captions, and writes `.frontline/video/frontline-demo.mp4` (1920×1080, 2:36 on the current build). Narrate over it using the outline below. It publishes a release on the fork, so restart `npm run demo` afterwards.
 
 ### Outline
 

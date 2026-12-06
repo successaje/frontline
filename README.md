@@ -161,6 +161,8 @@ cd contracts && POLICY=../policies/2of3.json SIGNERS=0xA,0xB,0xC GUARDIANS=0xG D
 
    The output (name, gate, container, factory) lands in `deployments/196.json`. Pass `FRONTLINE_FACTORY=` to reuse an existing factory.
 
+   Rehearse first: the same command with `--sender 0xYOU` instead of `--account` and `--broadcast` simulates the whole deploy against mainnet with your real balances, sends nothing, and says exactly what is missing if a balance is short. A simulation never writes `deployments/`.
+
 3. Publish a release (signer keys in `FRONTLINE_KEY`):
 
 ```bash
@@ -182,6 +184,8 @@ node cli/frontline.mjs execute --gate 0xGATE --id 0
 ```bash
 node cli/frontline.mjs upload --gate 0xGATE --bundle .frontline/release-1.json
 ```
+
+   To serve a frontend straight from DeWEB (`https://<id>-2-<processor>.tapekit.org/`), build it for exact-path hosting; for this app that is `VITE_NETWORK=mainnet VITE_ROUTER=hash npm run build`, which gives hash URLs so deep links never need a fallback page. The console does the same steps in the browser with your wallet.
 
 4. Run the watchtower with the guardian key, and check the live domain from CI:
 
