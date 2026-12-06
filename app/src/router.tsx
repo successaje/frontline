@@ -1,9 +1,15 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, createHashRouter } from 'react-router'
 import { RootLayout, RouteError } from '@/routes/root'
 
-const lazy = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default })
+const lazy = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
+  Component: (await load()).default,
+})
 
-export const router = createBrowserRouter([
+// DeWEB serves exact file paths with no fallback page, so a build published there uses hash URLs
+// (/#/designer): every deep link and reload resolves to index.html. VITE_ROUTER=hash selects it.
+const createRouter = import.meta.env.VITE_ROUTER === 'hash' ? createHashRouter : createBrowserRouter
+
+export const router = createRouter([
   {
     path: '/',
     Component: RootLayout,

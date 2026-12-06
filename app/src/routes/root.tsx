@@ -35,6 +35,11 @@ function SkipLink() {
   return (
     <a
       href="#main"
+      // handled here: in a hash-routed build, following "#main" would be read as a route
+      onClick={(e) => {
+        e.preventDefault()
+        document.getElementById('main')?.focus()
+      }}
       className="fixed top-3 left-3 z-[60] -translate-y-16 rounded-md bg-fg px-3 py-2 text-sm text-fg-inverse transition-transform focus:translate-y-0"
     >
       Skip to content
