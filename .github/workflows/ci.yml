@@ -1,9 +1,21 @@
 name: CI
 
+# Every check here runs from a plain checkout: no secrets and no X Layer RPC access.
+# The mainnet-fork suite (contracts/test/XLayerFork.t.sol) skips itself unless FORK_XLAYER=1,
+# and the browser end-to-end suites need a local fork (`npm run demo`), so neither runs here.
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   core:
@@ -13,39 +25,52 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
+          cache-dependency-path: package-lock.json
       - run: npm ci
-      - run: npm test
+      - name: Unit tests (TAP-02 vectors, policy compiler, ABI, verifier, agreement RPC)
+        run: npm test
 
   contracts:
-    name: Contracts
+    name: Contracts (Foundry)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@v1
-      - run: forge test -vv
-        working-directory: contracts
+      - run: forge --version
+      - run: forge build
+      - name: Tests against TapeOut mocks (fork suite skips without FORK_XLAYER)
+        run: forge test -vv
 
   app:
     name: Web app
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
+      # The app imports ../core, which resolves viem from the root install.
       - run: npm ci
+      - run: npm ci
+        working-directory: app
       - run: npm run typecheck
+        working-directory: app
       - run: npm run lint
+        working-directory: app
       - run: npm test
+        working-directory: app
       - run: npm run build
+        working-directory: app
         env:
           VITE_NETWORK: mainnet

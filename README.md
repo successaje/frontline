@@ -4,36 +4,77 @@
 
 Stealing the registrar login is no longer enough to drain users. Stealing one team key isn't either.
 
+**Live app:** [frontline-xlayer.vercel.app](https://frontline-xlayer.vercel.app) · **Demo video:** [youtu.be/7gHSCzJPxmg](https://youtu.be/7gHSCzJPxmg) · **Docs:** [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
 ![Frontline: the same domain serving the official release, then a hijacked one](docs/screens/landing.png)
 
-## The problem
+**Proof points**
 
-Attackers keep draining DeFi users without touching the smart contracts. They take over the website instead:
+- The release rule is a real TapeOut circuit: the default "2 of 3 after 48h, all 3 skip the wait, guardian veto always blocks" compiles to 19 NAND gates (133 bytes) and is checked on all 32 inputs.
+- `FrontlineGate` calls the processor's own `eval` for every proposal and is the only writer to the circuit's DeWEB container. It has no hard-coded rule.
+- Mainnet-fork tests (`npm run test:fork`) drive the whole flow against the real TapeOut and DeWEB contracts on X Layer: create a processor, tape out, open and activate the container, approve through the real `eval`, upload to the real SiteRegistry.
+- Every chain read by the verifier needs two independent RPC operators (OKX and dRPC) to agree byte for byte at a pinned block. Disagreement fails closed.
+- 24 Foundry unit tests, 15 core unit tests and 13 app unit tests, wired into [CI](.github/workflows/ci.yml); browser end-to-end suites cover the extension and the release console on a fork. See [Tests](#tests).
+
+## Contents
+
+- [Why this matters](#why-this-matters)
+- [Who it's for](#who-its-for)
+- [How it works](#how-it-works)
+- [How it uses X Layer and TapeOut](#how-it-uses-x-layer-and-tapeout)
+- [Benefits](#benefits)
+- [The app](#the-app)
+- [What is built and tested](#what-is-built-and-tested)
+- [Tests](#tests)
+- [Try it locally](#try-it-locally-5-minutes-no-real-funds)
+- [Put a protocol on X Layer mainnet](#put-a-protocol-on-x-layer-mainnet)
+- [Security model](#security-model)
+- [Business model](#business-model)
+- [Roadmap](#roadmap)
+- [Repository layout](#repository-layout)
+
+## Why this matters
+
+Attackers keep draining DeFi users without touching the smart contracts. They take over the website instead. Contracts are audited, verified on chain and often immutable. The website that tells the wallet what to sign is served by a registrar, a DNS provider, a CDN and a CI pipeline, and any one of them can be turned against users. When that happens, users sign with their own wallets and the contracts work exactly as designed.
 
 - On October 31, 2026, a registrar-level DNS hijack sent users of Flap, Kintsu, Pickle Finance and others to sites loaded with the Step Drainer toolkit ([cryptobriefing](https://cryptobriefing.com/hackers-hijack-defi-websites-name-com/)).
 - In April, the cow.fi domain was hijacked and redirected users to a phishing site that drained connected wallets ([kucoin](https://www.kucoin.com/zh-hant/blog/es-cow-swap-frontend-attack-explained-dns-hijacking-how-it-works-and-how-to-protect-your-wallet-in-defi)).
 - Curve has been hit the same way three times.
 
+Today there is no defence once the registrar account falls. Frontline moves the question "is this the real frontend?" from DNS and hosting to X Layer, where the answer is a circuit-approved hash that any client can read and check.
+
+## Who it's for
+
+Any team whose users sign transactions from a web frontend: DEXs, lending markets, bridges, launchpads, wallets with dApp browsers, and DAOs shipping governance UIs.
+
+| Scenario | What happens with Frontline |
+|---|---|
+| Registrar or DNS takeover | The domain serves a drainer copy. Its document and scripts don't match the approved release, so the extension blocks signing and replaces the tab with a link to the verified copy on DeWEB. |
+| Compromised CI or CDN | A build or script nobody approved goes live. Nothing approved it on chain, so it fails the same check. |
+| Single stolen deploy key | The attacker proposes a drainer release. One key is not enough for the circuit, and the watchtower vetoes unknown builds during the delay. |
+| Malicious insider | A signer proposes a backdoored build. The others see the file-by-file diff before approving, and the guardian can veto during the delay. |
+| Emergency hotfix | All signers approve together and the default circuit skips the delay, so a fix can ship at once without weakening the normal path. |
+
 ## How it works
 
 ```mermaid
 sequenceDiagram
-    participant Team as Protocol team (3 keys)
-    participant Gate as FrontlineGate (holds the circuit NFT)
-    participant CPU as TapeOut processor (X Layer)
-    participant Site as DeWEB SiteRegistry (container)
-    participant Ext as Wallet / Frontline extension
-    participant Dom as app.protocol.xyz (the normal domain)
+    participant Team as Protocol team
+    participant Gate as FrontlineGate
+    participant CPU as TapeOut processor
+    participant Site as DeWEB SiteRegistry
+    participant Ext as Wallet or extension
+    participant Dom as Normal domain
 
-    Team->>Gate: propose release(v, manifest sha256, upload root)
-    Team->>Gate: approve (2nd key); a guardian may veto during the delay
-    Gate->>CPU: eval(policyCircuit, [approvals, delayElapsed, vetoed])
-    CPU-->>Gate: 1 = approved
-    Gate->>Site: release recorded; approved chunks uploaded under the container
-    Ext->>Gate: currentRelease() (2 independent RPC operators must agree)
-    Ext->>Site: read frontline/releases/v.json, check its sha256
-    Ext->>Dom: hash the document, every script, stylesheet, inline script
-    Ext-->>Ext: match: signing allowed. mismatch: tab blocked before any signature
+    Team->>Gate: propose release v with manifest sha256 and upload root
+    Team->>Gate: approve with a second key, a guardian may veto during the delay
+    Gate->>CPU: eval(policy, approvals + delayElapsed + vetoed)
+    CPU-->>Gate: output 1 means approved
+    Gate->>Site: release recorded, approved chunks uploaded to the container
+    Ext->>Gate: currentRelease() read via two independent RPC operators
+    Ext->>Site: read frontline/releases/v.json and check its sha256
+    Ext->>Dom: hash the document, every script, stylesheet and inline script
+    Ext-->>Ext: match allows signing, mismatch blocks the tab first
 ```
 
 1. **The circuit is the protocol's identity and its release rule.** The team tapes out a small NAND circuit on X Layer (19 gates for "2 of 3 after 48h, all 3 can skip the wait, a guardian veto always blocks") and opens its DeWEB container. The circuit's on-chain name, such as `1.2.455.tape`, is the protocol's identity.
@@ -42,11 +83,82 @@ sequenceDiagram
 4. **The wallet-side check.** On pinned domains, the extension holds every signing request (`eth_sendTransaction`, `personal_sign`, `eth_signTypedData_v4`, `wallet_sendCalls`, and similar). It resolves the approved release from X Layer at a pinned block, requiring two independent RPC operators (OKX and dRPC) to agree. It then hashes everything the page runs. On a match, the request goes through. On a mismatch, the tab is replaced by a block page with a link to the verified copy on DeWEB, which TapeKit serves byte-verified from chain.
 5. **Small circuits can be checked completely.** The checker evaluates the deployed netlist on every input (32 for 3 signers) and derives the rule from the truth table alone. It does not trust the compiler. So the wallet can tell users exactly what the release rule allows: *"After the delay: any 2 of 3 signers can approve. Before the delay: only all 3 together. A guardian veto always blocks."*
 
+### Architecture
+
+```mermaid
+flowchart LR
+    subgraph team["Protocol team"]
+        keys["Signer and guardian keys"]
+        consoleApp["Web app console"]
+        cli["frontline CLI"]
+        watch["Watchtower: frontline watch"]
+    end
+
+    subgraph xlayer["X Layer mainnet"]
+        factory["FrontlineFactory"]
+        gate["FrontlineGate (holds the circuit NFT)"]
+        cpu["TapeOut processor and policy circuit"]
+        site["DeWEB SiteRegistry and the circuit's container"]
+    end
+
+    subgraph user["User side"]
+        domain["app.protocol.xyz"]
+        ext["Extension or wallet-native check"]
+        wallet["Wallet"]
+        gateway["TapeKit gateway (verified copy)"]
+    end
+
+    keys --> consoleApp
+    keys --> cli
+    consoleApp -->|"propose, approve, execute, upload"| gate
+    cli -->|"propose, approve, execute, upload"| gate
+    watch -->|"veto unknown builds"| gate
+    factory -->|"creates, isGate"| gate
+    gate -->|"eval on every proposal"| cpu
+    gate -->|"only writer, Merkle-checked chunks"| site
+    ext -->|"reads via OKX and dRPC, must agree"| gate
+    ext -->|"approved manifest"| site
+    ext -->|"hashes what is served"| domain
+    ext -->|"allow or block signing"| wallet
+    gateway -->|"serves approved bytes"| site
+```
+
+The full design, including the release lifecycle, trust assumptions and failure modes, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## How it uses X Layer and TapeOut
+
+| TapeOut / X Layer feature | How Frontline uses it | Where |
+|---|---|---|
+| **Circuits (TAP-02)** | The release rule is a NAND netlist taped out on X Layer. `FrontlineGate` calls the processor's `eval` for every proposal; the rule lives in the circuit, not the contract. | [FrontlineGate.sol](contracts/src/FrontlineGate.sol), [core/policy.mjs](core/policy.mjs) |
+| **Processors** | The deploy script creates a "Frontline" processor (`createCPU`), mints its NAND transistors and tapes out the policy circuit. A new policy must be a stateless circuit on a genuine TapeOut processor (`isCPU`) with `signers + 2` inputs. | [Deploy.s.sol](contracts/script/Deploy.s.sol) |
+| **Containers (ERC-6551) and DeWEB SiteRegistry** | The circuit's container hosts every release (`frontline/releases/<v>.json` plus the site files). The gate holds the circuit NFT, so only circuit-approved bytes can be written there. | `upload` in [FrontlineGate.sol](contracts/src/FrontlineGate.sol) |
+| **DomainBinding** | The deploy script activates the container's on-chain name, so TapeKit shells and the tapekit.org gateway serve the verified copy. | [Deploy.s.sol](contracts/script/Deploy.s.sol) |
+| **TapeKit / TAP-10** | Same name format (`1.2.N.tape`), the same multi-operator agreement rule (OKX + dRPC), the same pinned SiteRegistry implementation check. The block page links to the TapeKit gateway's verified copy. | [core/rpc.mjs](core/rpc.mjs), [core/config.mjs](core/config.mjs) |
+| **Exhaustive verification** | Small circuits are checked on every input, so the wallet can show users exactly what the release rule allows. | [core/policy.mjs](core/policy.mjs) |
+| **X Layer mainnet contracts** | Addresses are pinned in the client (TapeOut factory, container opener, SiteRegistry and its implementation, DomainBinding), and the fork tests run against them. | [contracts/src/XLayer.sol](contracts/src/XLayer.sol), [XLayerFork.t.sol](contracts/test/XLayerFork.t.sol) |
+
+### Why X Layer and TapeOut
+
+- **The rule lives in a taped-out circuit that anyone can evaluate.** The gate does not decide; it asks the circuit. Anyone can read the netlist from chain, run it on every input, and see what it allows. Changing the rule is itself a proposal the current circuit has to approve.
+- **The approved bytes live on chain.** DeWEB stores each release under the circuit's own container, so the reference copy cannot be taken down by the same registrar or CDN failure it protects against.
+- **Every release is an on-chain event.** Proposals, approvals, vetoes, the circuit evaluation and the upload all happen on X Layer, where gas is cheap enough to make that routine.
+- **The verified copy has a public address.** The TapeKit gateway serves the container by its on-chain name, so a blocked user always has somewhere safe to go.
+- **A wallet can enforce it natively.** The check is a few RPC reads at a pinned block and SHA-256 hashes of the page. OKX Wallet could run it for every pinned site with nothing for users to install.
+
+## Benefits
+
+| For | Benefit |
+|---|---|
+| **Protocols** | A registrar, DNS, CDN or CI compromise no longer reaches users. Releases get a review trail on chain, a delay window, a guardian veto and an emergency path, all defined by the team's own circuit. |
+| **Users** | The wallet refuses to sign on a page that is not the approved release, before anything is approved, and points to the verified copy. |
+| **Wallets** | A concrete, checkable signal per site instead of block lists: the page either matches its circuit-approved release or it does not. |
+| **X Layer** | Every protected frontend lives on X Layer DeWEB, and every release is a proposal, approvals, a circuit evaluation and an upload on X Layer. |
+
 ## The app
 
-One web app for everyone involved, fully self-contained so it can be published to DeWEB through Frontline itself (no CDN, no remote fonts, no analytics; the only traffic is X Layer RPC).
+One web app for everyone involved, fully self-contained so it can be published to DeWEB through Frontline itself (no CDN, no remote fonts, no analytics; the only traffic is X Layer RPC). Live at [frontline-xlayer.vercel.app](https://frontline-xlayer.vercel.app).
 
-| | |
+| Page | What it does |
 |---|---|
 | **Check a site** (`/check`) | Anyone enters a domain or on-chain name. The seven verification steps tick off live as two RPC operators agree; then the approved release with every file hash, the rule in plain language, and who can change it. |
 | **Policy designer** (`/designer`) | A design-tool workspace for the release rule. Pick a template or set signers, threshold and fast path; the rule compiles to a TapeOut NAND circuit and is checked on every input. Pan and zoom the circuit, select any gate to see its live truth table and which inputs decide it, flip inputs and watch the signal travel, or run every case against the truth table. Export the policy for the deploy script. |
@@ -81,9 +193,22 @@ Built with React 19, TypeScript, Vite, Tailwind CSS 4, Radix primitives, Motion,
 | Web app | [app](app) | 13 unit tests (including byte-identical releases from the browser and the CLI); 2 end-to-end flows in Chromium on the fork (a build folder becomes a verified release through propose, approve, delay, execute and upload; a guardian veto); 16 axe scans, WCAG 2.1 AA, light and dark |
 | Demo dApp + hijack simulator | [demo](demo) | Same origin, swap the bytes, as a registrar hijack does |
 
+## Tests
+
+| Suite | Command | Needs | In CI | Tests |
+|---|---|---|---|---|
+| Core: TAP-02 vectors, policy compiler and checker, ABI codec, on-chain names, resource comparison, agreement RPC | `npm test` | nothing | yes | 15 |
+| Contracts against TapeOut mocks (Solidity TAP-02 evaluator) | `npm run test:contracts` | Foundry | yes | 24 (the fork suite skips itself) |
+| Contracts against the real TapeOut contracts on an X Layer mainnet fork | `npm run test:fork` | X Layer RPC (`FORK_XLAYER=1`) | no | 4 tests |
+| App type check, lint, unit tests, production build | `cd app && npm run typecheck && npm run lint && npm test && VITE_NETWORK=mainnet npm run build` | nothing | yes | 13 unit tests, plus type check, lint and build |
+| Extension end to end in Chromium | `CHROME_PATH="/path/to/chrome-for-testing" npm run test:e2e` | `npm run demo` running | no | 6 checks |
+| App end to end: release flow, guardian veto, axe scans | `npm run app:e2e` | `npm run demo` running | no | 2 flows, 16 scans |
+
+Every suite marked "In CI" was run locally with the same commands and passed (Node 24, Foundry 1.6); CI uses Node 22. CI is defined in [.github/workflows/ci.yml](.github/workflows/ci.yml); setup details are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Try it locally (5 minutes, no real funds)
 
-Needs Node 20+, Foundry and Chrome.
+Needs Node 22, Foundry and Chrome.
 
 ```bash
 npm install
@@ -201,6 +326,8 @@ node cli/frontline.mjs verify --name 1.2.N.tape --url https://app.mydex.xyz
 
 ## Security model
 
+The full threat model, including what Frontline does not protect against and how to report a vulnerability, is in [SECURITY.md](SECURITY.md).
+
 - **Defeats:** registrar or DNS hijack, CDN or hosting compromise, a malicious deploy pushed with stolen CI credentials, and a single stolen team key (the circuit needs 2 keys, and the delay gives the watchtower and guardian time to veto). It also defeats a lying RPC node: reads need two independent operators to agree, and any disagreement rejects the read.
 - **Fails closed:** if the release can't be read, if operators disagree, or if the SiteRegistry implementation is not the pinned one, signing stays blocked on pinned sites. The block page offers a 10-minute, per-site override that the user chooses on purpose.
 - **The pin list is the trust root.** A domain is checked only when it is pinned to an on-chain name. Pins ship with the client and are never fetched from a server (TAP-10 §21), so a hijacker can't re-pin a domain to their own gate. Whoever curates the list (ideally OKX Wallet's dApp directory) decides which name governs which domain.
@@ -210,17 +337,45 @@ node cli/frontline.mjs verify --name 1.2.N.tape --url https://app.mydex.xyz
   - Code built at runtime with `eval` or `new Function` from approved scripts isn't covered. Releases should ship a CSP that forbids it.
   - The TapeOut factory is still upgradeable (processors are frozen as of 2026-10-22); TAP-02 and TAP-10 list this as open.
 
-## Repository
+## Business model
+
+- **Monthly subscription per protocol frontend.** It covers DeWEB hosting of every release, the watchtower that alerts on and vetoes unknown release proposals, CI checks that the live domain matches the approved release, and inclusion in the pinned list that wallets enforce.
+- **Open source to self-host.** Everything in this repository is MIT licensed. A team can run its own gate, watchtower and checks.
+- **Wallet integrations.** The check is designed to run inside a wallet. The goal is for OKX Wallet to run it natively so every user on every pinned protocol is protected with nothing to install.
+
+Protocols keep paying because every release goes through the gate, so Frontline becomes part of the release process, and pinned status in wallets is an ongoing signal of safety to users.
+
+## Roadmap
+
+These are planned, not built:
+
+- **Native wallet check.** Run the same verification inside OKX Wallet, hashing the bytes the page actually executes, which also closes the page-world gap of an extension.
+- **More policy templates.** More ready-made release rules in the designer, each compiled to a circuit and checked on every input before a team tapes it out.
+- **Hosted watchtower service.** Watch every pinned gate, alert the team on any unexpected proposal, and veto with the guardian key where the team delegates it.
+- **CI integrations.** A ready-made CI step around `frontline build` and `frontline verify` so every deploy proposes its release and every live domain is checked continuously.
+- **Frontends of other chains on X Layer DeWEB.** The gate governs a frontend, not the chain its contracts live on, so protocols on other chains can host and approve their frontends on X Layer.
+
+## Repository layout
 
 ```
 app/         the web app: landing, site check, policy designer, console, docs
 core/        zero-dependency verifier and release builder shared by the app, CLI and extension
 contracts/   FrontlineGate, FrontlineFactory, TapeOut interfaces, tests, deploy script
-cli/         frontline CLI
+cli/         frontline CLI, including the watchtower
 extension/   MV3 extension (src/ -> npm run build:ext -> dist/)
 demo/        DemoSwap (honest), a simulated hijack, and the server that swaps them
-scripts/     local fork environment, fixtures, extension build
+test/        core unit tests, TAP-02 vectors, extension end-to-end checks
+scripts/     local fork environment, fixtures, extension build, demo video recorder
 policies/    compiled release-approval circuits
+docs/        architecture, screenshots, logo
+.github/     CI workflow
 ```
 
-Built on TapeOut's TAP-02 (circuit netlists and evaluation), TAP-10 (DeWEB access layer, names, multi-operator reads) and TapeKit's reference constants. MIT licensed.
+| Document | What it covers |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, the life of a release, verification steps, two-operator agreement, trust assumptions, failure modes |
+| [SECURITY.md](SECURITY.md) | Threat model, what is and is not protected, reporting a vulnerability |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, every test command, generated files |
+| [SUBMISSION.md](SUBMISSION.md) | Hackathon submission answers and launch checklist |
+
+Built on TapeOut's TAP-02 (circuit netlists and evaluation), TAP-10 (DeWEB access layer, names, multi-operator reads) and TapeKit's reference constants. MIT licensed, see [LICENSE](LICENSE).
