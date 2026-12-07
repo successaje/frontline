@@ -40,7 +40,7 @@ Everything below was rehearsed end to end on a fork of X Layer mainnet on Decemb
 
 7. **Fill in the addresses** below from `deployments/196.json`, and give the judges access to the private repository (add them as collaborators, or make it public for judging).
 
-8. **Video:** narrate over `.frontline/video/frontline-demo.mp4` (2:36, 1920×1080) using the outline at the end, upload it (YouTube unlisted or Google Drive), and paste the link into the form.
+8. **Video:** narrate over `.frontline/video/frontline-demo.mp4` (2:36, 1920×1080) using the voiceover script at the end, upload it (YouTube unlisted or Google Drive), and paste the link into the form.
 
 9. **Submit the Google Form.**
 
@@ -92,13 +92,31 @@ Everything in this repository: the circuit compiler and exhaustive checker, `Fro
 
 ## Demo video (under 3 minutes)
 
-`npm run video` records it from the real product (web app, extension, DemoSwap and the X Layer fork) with on-screen captions, and writes `.frontline/video/frontline-demo.mp4` (1920×1080, 2:36 on the current build). Narrate over it using the outline below. It publishes a release on the fork, so restart `npm run demo` afterwards.
+`npm run video` records it from the real product (web app, extension, DemoSwap and the X Layer fork) with on-screen captions, and writes `.frontline/video/frontline-demo.mp4` (1920×1080, 2:36 on the current build). Narrate over it using the script below. It publishes a release on the fork, so restart `npm run demo` afterwards.
 
-### Outline
+### Voiceover script
 
-1. **0:00 Problem (20 s).** The October 31 registrar hijack: contracts untouched, users drained through the website. "Today, whoever controls the domain controls what users sign."
-2. **0:20 The rule (30 s).** `frontline policy --signers 3 --threshold 2`: a 19-gate circuit, checked on all 32 inputs, explained in one sentence. Show it taped out on X Layer and `check-circuit --onchain` agreeing with the processor's own `eval`.
-3. **0:50 A release (30 s).** In the console: drop the build folder, review the diff, propose as Alice; approve as Bob; the countdown runs out; execute (the gate asks the circuit, and the page shows the same bits lighting up the gates); upload to the container.
-4. **1:20 The user (40 s).** DemoSwap with the extension: green "verified release v1" badge, the swap reaches the wallet. Then `curl /hijack`: same domain, a drainer injected. Reload: Frontline replaces the tab and lists what changed, before any signature. One click opens the verified copy on DeWEB.
-5. **2:00 The insider (25 s).** One stolen key proposes the hijacked build. The watchtower flags the unknown manifest and the guardian vetoes; the circuit's inputs show `0x11`, never approved.
-6. **2:25 Business (25 s).** Monthly subscription per protocol. The ask: OKX Wallet runs this check natively, which removes the adoption problem for every OKX Wallet user.
+Timed to the current recording, about 320 words at an easy pace. Each line starts when its caption appears and ends before the next one, so read at a normal speed and pause between lines.
+
+| Start | Line |
+|---|---|
+| 0:00 | This is Frontline: DeFi frontends that can't be hijacked. |
+| 0:05 | Attackers skip the contracts and take over the website. Users sign whatever it serves. |
+| 0:10 | On October 31st, one registrar hijack sent users of several protocols to a drainer. |
+| 0:16 | Frontline makes every release pass a TapeOut circuit on X Layer. This one: two of three signers, then a 48-hour delay. |
+| 0:24 | All three together can skip the delay, and a guardian can always veto. It's nineteen NAND gates. Flip an input, and watch the signal move. |
+| 0:34 | Select any part to see what it does. And because the circuit is small, it's checked on all thirty-two inputs, so anyone can read exactly what the rule allows. |
+| 0:47 | The wallet checks the page against its approved release first. It matches, so the swap goes through. |
+| 0:53 | Now the domain is hijacked: same URL, same look, plus a drainer script. |
+| 0:58 | Frontline closes the tab before anything is signed, and shows exactly which files changed. |
+| 1:06 | One click opens the verified copy, served byte for byte from X Layer DeWEB. |
+| 1:14 | For teams, every release goes through the gate that holds the circuit. |
+| 1:22 | Alice drops in the new build, hashed file by file in the browser. Signers see exactly what changed, and approve two hashes that commit to every byte. |
+| 1:34 | One approval isn't enough; the circuit needs another. Bob approves. |
+| 1:43 | Two of three. The 48-hour delay starts, and a guardian can still veto. |
+| 1:49 | Two days later, these exact bits go to the circuit's eval on X Layer. The drawing matches the chain, and Bob executes. |
+| 2:00 | Only approved bytes can be uploaded to the DeWEB container. Nothing else can be written there. |
+| 2:07 | What about an insider with one stolen key? Alice's key proposes the drainer build. |
+| 2:18 | The guardian's watchtower flags the unknown build during the delay, and vetoes it. |
+| 2:24 | Protocols pay monthly per frontend, or self-host the open source. |
+| 2:28 | Our ask: OKX Wallet runs this check natively, so every user is protected with nothing to install. |
