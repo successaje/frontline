@@ -1,4 +1,4 @@
-import { Frame } from 'lucide-react'
+import { Component } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -197,16 +197,6 @@ export function DesignerCanvas({
         aria-label={`${frameTitle}: ${frameMeta}`}
       >
         <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-          {/* the frame hugs its contents, like an auto-layout frame */}
-          <rect
-            x={bounds.x}
-            y={bounds.y}
-            width={bounds.w}
-            height={bounds.h}
-            rx={16}
-            className="fill-surface stroke-line"
-            strokeWidth={1 / view.k}
-          />
           <SceneGraphics
             scene={scene}
             sig={sig}
@@ -292,12 +282,12 @@ export function DesignerCanvas({
           })()}
       </svg>
 
-      {/* frame name, Figma style: sits on the frame's top-left corner */}
+      {/* the component's name, Figma style: floats over its top-left corner, no box around it */}
       <div
         className="pointer-events-none absolute flex items-center gap-1.5 text-[11.5px] whitespace-nowrap text-fg-muted"
         style={{ left: frameAt.x, top: frameAt.y - 22 }}
       >
-        <Frame className="size-3" />
+        <Component className="size-3 text-brand" />
         <span className="font-medium text-fg">{frameTitle}</span>
         <span className="text-fg-subtle">{frameMeta}</span>
       </div>
@@ -373,17 +363,22 @@ function Minimap({
         })()}
         {scene.order.map((n) => {
           const p = m(n)
-          return n.kind === 'input' ? (
-            <rect
-              key={n.id}
-              x={p.x - 8}
-              y={p.y - 1.5}
-              width={9}
-              height={3}
-              rx={1}
-              className="fill-fg-subtle/60"
-            />
-          ) : (
+          if (n.kind === 'input' || n.kind === 'output') {
+            const b = bbox(n)
+            const q = m(b)
+            return (
+              <rect
+                key={n.id}
+                x={q.x}
+                y={q.y}
+                width={Math.max(3, b.w * s)}
+                height={Math.max(2, b.h * s)}
+                rx={1.5}
+                className={n.id === LAMP ? 'fill-signal-hi/70' : 'fill-fg-subtle/45'}
+              />
+            )
+          }
+          return (
             <circle
               key={n.id}
               cx={p.x}

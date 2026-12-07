@@ -4,9 +4,14 @@ import type { Box } from './viewport'
 /** The output lamp is drawn as a node of its own so it can be selected and moved. */
 export const LAMP = -1
 
-export const INPUT_W = 128
-const COL = 86
-const ROW = 48
+/** Node geometry, in world units. Inputs are cards whose port sits on their right edge; gates are
+ * IEEE-style symbols centred on (x, y); the release is a card whose port sits on its left edge. */
+export const INPUT_W = 196
+export const INPUT_H = 44
+export const OUT_W = 176
+export const OUT_H = 60
+const COL = 128
+const ROW = 66
 
 export type NodeKind = LayoutNode['kind'] | 'output'
 
@@ -34,8 +39,14 @@ export interface Scene {
 
 export type Offsets = Record<number, { dx: number; dy: number }>
 
-export function buildScene(c: Circuit, labels: string[], offsets: Offsets): Scene {
-  const lay = layout(c, { col: COL, row: ROW, padX: INPUT_W + 16, padY: 40 })
+/** `compact` tightens the columns and rows for diagrams embedded in cards. */
+export function buildScene(c: Circuit, labels: string[], offsets: Offsets, { compact = false } = {}): Scene {
+  const lay = layout(c, {
+    col: compact ? 92 : COL,
+    row: compact ? 56 : ROW,
+    padX: INPUT_W + (compact ? 20 : 24),
+    padY: compact ? 30 : 48,
+  })
   const firstGate = 2 + c.nIn
   const nodes = new Map<number, SceneNode>()
   for (const n of lay.order) {
@@ -59,7 +70,7 @@ export function buildScene(c: Circuit, labels: string[], offsets: Offsets): Scen
     id: LAMP,
     kind: 'output',
     layer: out.layer + 1,
-    x: outBase.x + 84 + (lo?.dx ?? 0),
+    x: outBase.x + (compact ? 56 : 72) + (lo?.dx ?? 0),
     y: outBase.y + (lo?.dy ?? 0),
     from: [lay.output],
     to: [],
@@ -72,29 +83,29 @@ export function buildScene(c: Circuit, labels: string[], offsets: Offsets): Scen
 
 /** Where a wire leaves a node and where it enters one. */
 export function outPoint(n: SceneNode) {
-  return { x: n.x + (n.kind === 'input' ? 6 : n.kind === 'not' ? 12 : 16), y: n.y }
+  return { x: n.x + (n.kind === 'input' ? 6 : n.kind === 'not' ? 13 : 18), y: n.y }
 }
 export function inPoint(n: SceneNode, k: number) {
-  if (n.kind === 'output') return { x: n.x - 16, y: n.y }
-  if (n.kind === 'not') return { x: n.x - 10, y: n.y }
-  return { x: n.x - 11, y: n.y + (k === 0 ? -4.5 : 4.5) }
+  if (n.kind === 'output') return { x: n.x - 6, y: n.y }
+  if (n.kind === 'not') return { x: n.x - 23, y: n.y }
+  return { x: n.x - 25, y: n.y + (k === 0 ? -7 : 7) }
 }
 
 export function wirePath(a: { x: number; y: number }, b: { x: number; y: number }) {
-  const dx = Math.max(16, Math.abs(b.x - a.x) * 0.55)
+  const dx = Math.max(24, Math.abs(b.x - a.x) * 0.5)
   return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`
 }
 
 export function bbox(n: SceneNode): Box {
   switch (n.kind) {
     case 'input':
-      return { x: n.x - INPUT_W, y: n.y - 14, w: INPUT_W + 10, h: 28 }
+      return { x: n.x - INPUT_W, y: n.y - INPUT_H / 2, w: INPUT_W + 6, h: INPUT_H }
     case 'nand':
-      return { x: n.x - 15, y: n.y - 13, w: 33, h: 26 }
+      return { x: n.x - 26, y: n.y - 17, w: 46, h: 34 }
     case 'not':
-      return { x: n.x - 14, y: n.y - 11, w: 29, h: 22 }
+      return { x: n.x - 24, y: n.y - 15, w: 40, h: 30 }
     case 'output':
-      return { x: n.x - 18, y: n.y - 18, w: 36, h: 36 }
+      return { x: n.x - 6, y: n.y - OUT_H / 2, w: OUT_W + 6, h: OUT_H }
   }
 }
 
@@ -108,8 +119,8 @@ export function sceneBounds(scene: Scene, pad = 28): Box {
     x0 = Math.min(x0, b.x)
     y0 = Math.min(y0, b.y)
     x1 = Math.max(x1, b.x + b.w)
-    // leave room for the lamp's caption
-    y1 = Math.max(y1, b.y + b.h + (n.kind === 'output' ? 18 : 0))
+    // leave room for gate names under the symbols
+    y1 = Math.max(y1, b.y + b.h + (n.kind === 'nand' || n.kind === 'not' ? 14 : 0))
   }
   return { x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 }
 }
