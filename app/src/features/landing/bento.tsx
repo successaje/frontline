@@ -207,7 +207,7 @@ function MiniCircuit() {
 
 function Sdk() {
   return (
-    <pre className="h-full overflow-hidden rounded-xl border border-line bg-[oklch(0.11_0.01_268)] p-4 font-mono text-[12px] leading-relaxed text-[oklch(0.85_0.01_268)]">
+    <pre className="dark h-full overflow-hidden rounded-xl border border-line bg-[oklch(0.11_0.01_268)] p-4 font-mono text-[12px] leading-relaxed text-[oklch(0.85_0.01_268)]">
       <code>
         <span className="text-[oklch(0.72_0.12_300)]">const</span> release ={' '}
         <span className="text-[oklch(0.72_0.12_300)]">await</span>{' '}

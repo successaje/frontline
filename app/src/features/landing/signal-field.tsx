@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef } from 'react'
+import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 /**
@@ -12,10 +13,26 @@ type Pt = { x: number; y: number }
 type Trace = { pts: Pt[]; lens: number[]; total: number }
 type Pulse = { t: Trace; d: number; speed: number; len: number; kind: 'ok' | 'brand' | 'threat' }
 
-const COLORS = {
-  brand: [120, 150, 255],
-  ok: [90, 225, 150],
-  threat: [255, 104, 96],
+/** Light-on-dark glows in the dark theme; ink and saturated signals on the light one. */
+const PALETTES = {
+  dark: {
+    pulses: { brand: [120, 150, 255], ok: [90, 225, 150], threat: [255, 104, 96] },
+    blend: 'lighter',
+    dot: 'rgba(255,255,255,0.045)',
+    trace: ['rgba(255,255,255,0)', 'rgba(255,255,255,0.095)', 'rgba(160,180,255,0.22)'],
+    via: 'rgba(255,255,255,0.12)',
+    end: 'rgba(170,190,255,0.35)',
+    ring: [160, 180, 255],
+  },
+  light: {
+    pulses: { brand: [45, 100, 235], ok: [14, 160, 96], threat: [220, 60, 52] },
+    blend: 'source-over',
+    dot: 'rgba(20,30,50,0.07)',
+    trace: ['rgba(20,30,50,0)', 'rgba(20,30,50,0.10)', 'rgba(45,100,235,0.30)'],
+    via: 'rgba(20,30,50,0.16)',
+    end: 'rgba(45,100,235,0.5)',
+    ring: [45, 100, 235],
+  },
 } as const
 
 function rng(seed: number) {
@@ -69,6 +86,7 @@ export function SignalField({
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduce = useReducedMotion()
+  const { resolved } = useTheme()
 
   useEffect(() => {
     const canvas = ref.current
@@ -87,6 +105,7 @@ export function SignalField({
     let last = performance.now()
     let flash = { ok: 0, threat: 0 }
     const rand = rng(seed)
+    const P = PALETTES[resolved]
 
     const spawn = (warm = false): Pulse => {
       const t = traces[Math.floor(rand() * traces.length)]!
@@ -127,7 +146,7 @@ export function SignalField({
       // static layer: grid dots, traces, vias, rings
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       sctx.clearRect(0, 0, w, h)
-      sctx.fillStyle = 'rgba(255,255,255,0.045)'
+      sctx.fillStyle = P.dot
       for (let x = 12; x < w; x += 26) for (let y = 12; y < h; y += 26) sctx.fillRect(x, y, 1, 1)
       sctx.lineWidth = 1
       sctx.lineCap = 'round'
@@ -139,18 +158,18 @@ export function SignalField({
           t.pts[t.pts.length - 1]!.x,
           t.pts[t.pts.length - 1]!.y,
         )
-        g.addColorStop(0, 'rgba(255,255,255,0)')
-        g.addColorStop(0.55, 'rgba(255,255,255,0.095)')
-        g.addColorStop(1, 'rgba(160,180,255,0.22)')
+        g.addColorStop(0, P.trace[0])
+        g.addColorStop(0.55, P.trace[1])
+        g.addColorStop(1, P.trace[2])
         sctx.strokeStyle = g
         sctx.beginPath()
         t.pts.forEach((p, i) => (i ? sctx.lineTo(p.x, p.y) : sctx.moveTo(p.x, p.y)))
         sctx.stroke()
         const via = t.pts[1]!
-        sctx.fillStyle = 'rgba(255,255,255,0.12)'
+        sctx.fillStyle = P.via
         sctx.fillRect(via.x - 1.5, via.y - 1.5, 3, 3)
         const end = t.pts[t.pts.length - 1]!
-        sctx.fillStyle = 'rgba(170,190,255,0.35)'
+        sctx.fillStyle = P.end
         sctx.beginPath()
         sctx.arc(end.x, end.y, 1.6, 0, Math.PI * 2)
         sctx.fill()
@@ -159,7 +178,7 @@ export function SignalField({
     }
 
     const drawPulse = (p: Pulse) => {
-      const [r, g, b] = COLORS[p.kind]
+      const [r, g, b] = P.pulses[p.kind]
       const steps = 10
       for (let i = 0; i < steps; i++) {
         const d0 = p.d - p.len * (1 - i / steps)
@@ -190,8 +209,8 @@ export function SignalField({
       const cx = w * hub.x
       const cy = h * hub.y
       const rings: [number, string][] = [
-        [ring, `rgba(160,180,255,${0.22 + flash.ok * 0.4})`],
-        [ring + 16, 'rgba(160,180,255,0.08)'],
+        [ring, `rgba(${P.ring.join(',')},${0.22 + flash.ok * 0.4})`],
+        [ring + 16, `rgba(${P.ring.join(',')},0.08)`],
       ]
       for (const [rad, color] of rings) {
         ctx.strokeStyle = color
@@ -201,7 +220,7 @@ export function SignalField({
         ctx.stroke()
       }
       if (flash.threat > 0.01) {
-        ctx.strokeStyle = `rgba(255,104,96,${flash.threat * 0.8})`
+        ctx.strokeStyle = `rgba(${P.pulses.threat.join(',')},${flash.threat * 0.8})`
         ctx.lineWidth = 2
         ctx.beginPath()
         ctx.arc(cx, cy, ring + (1 - flash.threat) * 14, 0, Math.PI * 2)
@@ -213,7 +232,7 @@ export function SignalField({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       ctx.drawImage(stat, 0, 0, w, h)
-      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalCompositeOperation = P.blend
       for (const p of pulses) {
         p.d += p.speed * dt
         drawPulse(p)
@@ -258,7 +277,7 @@ export function SignalField({
       io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
     }
-  }, [hub.x, hub.y, ring, density, seed, reduce])
+  }, [hub.x, hub.y, ring, density, seed, reduce, resolved])
 
   return <canvas ref={ref} aria-hidden className={cn('pointer-events-none block h-full w-full', className)} />
 }

@@ -343,7 +343,7 @@ function FinalCta() {
               asChild
               size="lg"
               variant="secondary"
-              className="h-12 rounded-full border-white/10 bg-white/[0.04] px-6 text-[15px] backdrop-blur hover:bg-white/[0.08]"
+              className="h-12 rounded-full border-line bg-surface/70 px-6 text-[15px] backdrop-blur hover:bg-surface dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
             >
               <Link to="/check">Check a site</Link>
             </Button>

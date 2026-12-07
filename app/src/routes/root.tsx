@@ -74,7 +74,7 @@ function PageFallback() {
 export function RootLayout() {
   const { pathname } = useLocation()
   const section = pathname.split('/')[1] ?? ''
-  const stage = pathname === '/' // the landing page is always an immersive dark stage
+  const stage = pathname === '/' // the landing page is an immersive full-bleed stage, in either theme
   const workspace = section === 'designer' // full-bleed tool: no footer
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export function RootLayout() {
 
   return (
     <CommandPaletteProvider>
-      <div className={cn('flex min-h-dvh flex-col', stage && 'dark bg-stage text-fg')}>
+      <div className={cn('flex min-h-dvh flex-col', stage && 'bg-stage text-fg')}>
         <SkipLink />
         <RouteProgress />
         {/* the designer is a full-bleed tool with its own top bar */}

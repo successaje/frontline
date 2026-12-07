@@ -28,7 +28,7 @@ export function Emblem({ className, size = 96 }: { className?: string; size?: nu
         initial={{ scale: 0.6, opacity: 0, rotate: -8 }}
         animate={{ scale: 1, opacity: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 160, damping: 16, delay: 0.1 }}
-        className="relative flex size-full items-center justify-center rounded-[30%] border border-white/15 bg-[linear-gradient(160deg,rgba(255,255,255,0.16),rgba(255,255,255,0.02)_60%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_20px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
+        className="relative flex size-full items-center justify-center rounded-[30%] border border-black/[0.07] bg-[linear-gradient(160deg,rgba(255,255,255,0.98),rgba(255,255,255,0.72)_60%)] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_20px_50px_-18px_rgba(30,50,120,0.35)] backdrop-blur-md dark:border-white/15 dark:bg-[linear-gradient(160deg,rgba(255,255,255,0.16),rgba(255,255,255,0.02)_60%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_20px_60px_-20px_rgba(0,0,0,0.8)]"
       >
         <LogoMark className="size-1/2 drop-shadow-[0_0_18px_var(--glow)]" title="" />
       </motion.div>
@@ -57,7 +57,7 @@ export function Hero() {
         <motion.div {...rise(0.15)}>
           <Link
             to="/docs"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pr-3 pl-1 text-[13px] text-fg-muted backdrop-blur transition-colors hover:border-white/20 hover:text-fg"
+            className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pr-3 pl-1 text-[13px] text-fg-muted shadow-xs backdrop-blur transition-colors hover:border-line-strong hover:text-fg dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none dark:hover:border-white/20"
           >
             <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[11.5px] font-medium text-brand">
               X Layer
@@ -91,7 +91,7 @@ export function Hero() {
             asChild
             size="lg"
             variant="secondary"
-            className="h-12 rounded-full border-white/10 bg-white/[0.04] px-6 text-[15px] backdrop-blur hover:bg-white/[0.08]"
+            className="h-12 rounded-full border-line bg-surface/70 px-6 text-[15px] backdrop-blur hover:bg-surface dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
           >
             <Link to="/designer">Design your rule</Link>
           </Button>
@@ -130,7 +130,7 @@ export function ProductReveal() {
             aria-hidden
             className="absolute -inset-x-10 -top-10 bottom-10 -z-10 rounded-[48px] bg-[radial-gradient(60%_50%_at_50%_30%,var(--glow),transparent)] blur-3xl"
           />
-          <div className="rounded-[26px] border border-white/10 bg-white/[0.03] p-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur">
+          <div className="rounded-[26px] border border-line bg-surface/60 p-2 shadow-[0_40px_120px_-40px_rgba(30,50,120,0.35)] backdrop-blur dark:border-white/10 dark:bg-white/[0.03] dark:shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]">
             <HijackDemo />
           </div>
         </motion.div>
