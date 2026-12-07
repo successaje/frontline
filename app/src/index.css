@@ -287,7 +287,7 @@
     text-wrap: balance;
   }
   .skeleton {
-    background: linear-gradient(
+    background-image: linear-gradient(
       90deg,
       var(--surface-sunken) 0%,
       color-mix(in oklch, var(--line) 70%, var(--surface-sunken)) 50%,
@@ -307,7 +307,7 @@
 @layer utilities {
   /* frosted surfaces: floating header, overlays, cards on imagery */
   .glass {
-    background: color-mix(in oklch, var(--surface) 72%, transparent);
+    background-color: color-mix(in oklch, var(--surface) 72%, transparent);
     backdrop-filter: blur(16px) saturate(1.4);
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
   }
@@ -322,7 +322,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(180deg, color-mix(in oklch, var(--brand) 60%, transparent), var(--line) 55%);
+    background-image: linear-gradient(180deg, color-mix(in oklch, var(--brand) 60%, transparent), var(--line) 55%);
     mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -337,7 +337,7 @@
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: conic-gradient(from var(--beam-angle), transparent 0 78%, var(--brand) 88%, transparent 96%);
+    background-image: conic-gradient(from var(--beam-angle), transparent 0 78%, var(--brand) 88%, transparent 96%);
     mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -356,13 +356,13 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   .text-gradient {
-    background: linear-gradient(180deg, var(--fg) 30%, color-mix(in oklch, var(--fg) 55%, transparent));
+    background-image: linear-gradient(180deg, var(--fg) 30%, color-mix(in oklch, var(--fg) 55%, transparent));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .text-gradient-brand {
-    background: linear-gradient(100deg, var(--brand) 10%, oklch(0.78 0.13 200) 60%, var(--signal-hi) 100%);
+    background-image: linear-gradient(100deg, var(--brand) 10%, oklch(0.78 0.13 200) 60%, var(--signal-hi) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
