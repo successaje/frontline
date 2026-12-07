@@ -88,7 +88,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     subgraph team["Protocol team"]
-        keys["Signer and guardian keys"]
+        teamKeys["Signer and guardian keys"]
         consoleApp["Web app console"]
         cli["frontline CLI"]
         watch["Watchtower: frontline watch"]
@@ -98,18 +98,18 @@ flowchart LR
         factory["FrontlineFactory"]
         gate["FrontlineGate (holds the circuit NFT)"]
         cpu["TapeOut processor and policy circuit"]
-        site["DeWEB SiteRegistry and the circuit's container"]
+        site["DeWEB SiteRegistry and circuit container"]
     end
 
-    subgraph user["User side"]
+    subgraph users["User side"]
         domain["app.protocol.xyz"]
         ext["Extension or wallet-native check"]
         wallet["Wallet"]
         gateway["TapeKit gateway (verified copy)"]
     end
 
-    keys --> consoleApp
-    keys --> cli
+    teamKeys --> consoleApp
+    teamKeys --> cli
     consoleApp -->|"propose, approve, execute, upload"| gate
     cli -->|"propose, approve, execute, upload"| gate
     watch -->|"veto unknown builds"| gate
