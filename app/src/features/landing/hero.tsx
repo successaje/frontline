@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
+import { DrpcMark, OkxMark, OkxWalletIcon, TapeOutMark, XLayerMark } from '@/components/brand/ecosystem'
 import { LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { EASE_OUT } from '@/components/ui/motion'
@@ -59,7 +60,8 @@ export function Hero() {
             to="/docs"
             className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pr-3 pl-1 text-[13px] text-fg-muted shadow-xs backdrop-blur transition-colors hover:border-line-strong hover:text-fg dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none dark:hover:border-white/20"
           >
-            <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[11.5px] font-medium text-brand">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/15 px-2 py-0.5 text-[11.5px] font-medium text-brand">
+              <XLayerMark className="h-2.5 w-auto" />
               X Layer
             </span>
             Release approvals as TapeOut circuits, sites on DeWEB
@@ -110,8 +112,76 @@ export function Hero() {
             </li>
           ))}
         </motion.ul>
+        <BuiltOn />
       </Container>
     </section>
+  )
+}
+
+const ECOSYSTEM = [
+  {
+    name: 'X Layer',
+    role: 'Network',
+    href: 'https://web3.okx.com/xlayer',
+    mark: <XLayerMark className="h-[18px] w-auto" />,
+  },
+  {
+    name: 'TapeOut',
+    role: 'Circuits and DeWEB',
+    href: 'https://github.com/TapeOutProtocol/TAPs',
+    mark: <TapeOutMark className="h-[18px] w-auto" />,
+  },
+  {
+    name: 'OKX Wallet',
+    role: 'Signs every step',
+    href: 'https://web3.okx.com',
+    mark: <OkxWalletIcon className="size-[22px]" />,
+  },
+  {
+    name: 'OKX and dRPC',
+    role: 'Two RPC operators',
+    href: 'https://drpc.org',
+    mark: (
+      <span className="flex items-center gap-1.5">
+        <OkxMark className="size-4" />
+        <DrpcMark className="h-5 w-auto" />
+      </span>
+    ),
+  },
+]
+
+/** The stack it stands on: logos stay quiet until hovered. */
+function BuiltOn() {
+  const still = useReducedMotion()
+  return (
+    <motion.div {...rise(0.72)} className="mt-16 flex flex-col items-center gap-5">
+      <p className="text-[11px] font-medium tracking-[0.16em] text-fg-subtle uppercase">Built on</p>
+      <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
+        {ECOSYSTEM.map((e, i) => (
+          <motion.li
+            key={e.name}
+            initial={still ? false : { opacity: 0, y: 10, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ delay: 0.85 + i * 0.09, duration: 0.6, ease: EASE_OUT }}
+          >
+            <a
+              href={e.href}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-fg-muted transition-colors duration-300 hover:text-fg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span className="flex h-6 items-center text-fg opacity-85 transition-[opacity,transform] duration-300 group-hover:scale-105 group-hover:opacity-100">
+                {e.mark}
+              </span>
+              <span className="text-left leading-tight">
+                <span className="block text-[13.5px] font-semibold text-fg">{e.name}</span>
+                <span className="block text-[11.5px] text-fg-subtle">{e.role}</span>
+              </span>
+            </a>
+          </motion.li>
+        ))}
+      </ul>
+    </motion.div>
   )
 }
 

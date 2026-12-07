@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Address, CopyButton, Hash } from '@/components/ui/identity'
@@ -25,21 +25,29 @@ import { Tooltip } from '@/components/ui/overlays'
 import { Badge, Card, CardBody, CardHeader, Container, Eyebrow, Kbd } from '@/components/ui/primitives'
 import { EXPLORER, IS_FORK, PINS, gateway, resolveQuery, type Pin } from '@/config/network'
 import { SignalField } from '@/features/landing/signal-field'
+import { DrpcMark, OkxMark, TapeOutMark } from '@/components/brand/ecosystem'
 import { StepsList } from '@/features/verify/steps-list'
 import { STATUS_COPY, useVerification } from '@/features/verify/use-verification'
 import { absoluteTime, formatBytes, formatDuration, plural, relativeTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-const CHECKS: { icon: LucideIcon; title: string; body: string }[] = [
+const CHECKS: { icon: LucideIcon; title: string; body: string; marks?: ReactNode }[] = [
   {
     icon: Network,
     title: 'Two operators agree',
     body: 'Every read comes from two independent RPC operators at the same block.',
+    marks: (
+      <span className="flex items-center gap-1.5" aria-label="OKX and dRPC">
+        <OkxMark className="size-3.5 text-fg" />
+        <DrpcMark className="h-4 w-auto" />
+      </span>
+    ),
   },
   {
     icon: Blocks,
     title: 'The circuit approved it',
     body: 'Only a release the TapeOut circuit approved can be live.',
+    marks: <TapeOutMark className="h-3.5 w-auto text-fg" title="TapeOut" />,
   },
   {
     icon: FileCheck2,
@@ -437,9 +445,12 @@ export default function CheckPage() {
           </div>
           {!q && (
             <ul className="mx-auto mt-14 grid max-w-4xl gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-              {CHECKS.map(({ icon: Icon, title, body }) => (
+              {CHECKS.map(({ icon: Icon, title, body, marks }) => (
                 <li key={title} className="bg-bg/90 p-5 backdrop-blur">
-                  <Icon className="size-4 text-brand" />
+                  <span className="flex items-center justify-between gap-2">
+                    <Icon className="size-4 text-brand" />
+                    {marks && <span className="opacity-80">{marks}</span>}
+                  </span>
                   <p className="mt-3 text-[13.5px] font-semibold">{title}</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-fg-muted">{body}</p>
                 </li>

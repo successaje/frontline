@@ -21,6 +21,7 @@ import { NavigationMenu } from 'radix-ui'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { GitHubIcon } from '@/components/brand/icons'
+import { OkxMark, TapeOutMark, XLayerMark } from '@/components/brand/ecosystem'
 import { Logo, LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import {
@@ -140,7 +141,8 @@ export function NetworkBadge() {
           : `Reading X Layer (chain ${NETWORK.chainId}) from ${new Set(NETWORK.nodes.map((n) => n.operator)).size} independent RPC operators.`
       }
     >
-      <Badge tone={IS_FORK ? 'warn' : 'neutral'} size="sm" dot className="hidden lg:inline-flex">
+      <Badge tone={IS_FORK ? 'warn' : 'neutral'} size="sm" dot={IS_FORK} className="hidden gap-1.5 lg:inline-flex">
+        {!IS_FORK && <XLayerMark className="h-2.5 w-auto text-fg" />}
         {IS_FORK ? 'Fork' : 'X Layer'}
       </Badge>
     </Tooltip>
@@ -358,20 +360,23 @@ export function SiteHeader({ stage = false }: { stage?: boolean }) {
   )
 }
 
-function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+function FooterCol({ title, links }: { title: string; links: ([string, string] | [string, string, ReactNode])[] }) {
   return (
     <div>
       <h4 className="mb-4 text-[12px] font-medium tracking-wide text-fg-subtle uppercase">{title}</h4>
       <ul className="space-y-2.5">
-        {links.map(([href, label]) => (
+        {links.map(([href, label, mark]) => (
           <li key={href + label}>
             {href.startsWith('http') ? (
               <a
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[14px] text-fg-muted transition-colors hover:text-fg"
+                className="group inline-flex items-center gap-1.5 text-[14px] text-fg-muted transition-colors hover:text-fg"
               >
+                {mark && (
+                  <span className="flex w-4 justify-center opacity-70 transition-opacity group-hover:opacity-100">{mark}</span>
+                )}
                 {label} <ArrowUpRight className="size-3 opacity-60" />
               </a>
             ) : (
@@ -426,9 +431,10 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
         <FooterCol
           title="Ecosystem"
           links={[
-            ['https://github.com/TapeOutProtocol/TAPs', 'TapeOut TAPs'],
-            ['https://github.com/TapeOutProtocol/TapeKit', 'TapeKit'],
-            ['https://web3.okx.com/xlayer', 'X Layer'],
+            ['https://github.com/TapeOutProtocol/TAPs', 'TapeOut TAPs', <TapeOutMark key="t" className="h-3 w-auto" />],
+            ['https://github.com/TapeOutProtocol/TapeKit', 'TapeKit', <TapeOutMark key="k" className="h-3 w-auto" />],
+            ['https://web3.okx.com/xlayer', 'X Layer', <XLayerMark key="x" className="h-3 w-auto" />],
+            ['https://web3.okx.com/xlayer/docs/developer/build-on-xlayer/about-xlayer', 'X Layer docs', <OkxMark key="o" className="size-3" />],
           ]}
         />
       </Container>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { NumberTicker, Reveal, RevealGroup, RevealItem } from '@/components/ui/motion'
 import { Container, Eyebrow } from '@/components/ui/primitives'
+import { OperatorMark } from '@/components/brand/ecosystem'
 import { CircuitDiagram } from '@/features/circuit/circuit-diagram'
 import { inputLabels } from '@/features/circuit/circuit-panels'
 import { toCircuit } from '@/lib/circuit'
@@ -75,7 +76,9 @@ function Operators() {
           layout
           className="flex items-center gap-3 rounded-xl border border-line bg-surface-sunken/80 px-4 py-3"
         >
-          <Server className="size-4 text-fg-subtle" />
+          <span className="flex size-6 items-center justify-center rounded-md border border-line bg-surface">
+            <OperatorMark name={op} className="size-3.5" />
+          </span>
           <span className="w-12 text-[13px] font-medium">{op}</span>
           <span className="tabular font-mono text-[12px] text-fg-muted">#{block.toLocaleString('en')}</span>
           <AnimatePresence mode="popLayout" initial={false}>

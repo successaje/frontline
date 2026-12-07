@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { OperatorMark } from '@/components/brand/ecosystem'
 import { Spinner } from '@/components/ui/primitives'
 import { shortAddress } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -79,9 +80,12 @@ export function StepsList({ steps, className }: { steps: StepState[]; className?
                   <motion.p
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="overflow-hidden font-mono text-[12px] text-fg-subtle"
+                    className="flex items-center gap-2 overflow-hidden font-mono text-[12px] text-fg-subtle"
                   >
                     {detailText(s)}
+                    {s.id === 'pin' &&
+                      Array.isArray(s.detail?.operators) &&
+                      (s.detail.operators as string[]).map((op) => <OperatorMark key={op} name={op} className="size-3.5" />)}
                   </motion.p>
                 )}
               </AnimatePresence>

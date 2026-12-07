@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useConnect, useConnection, useConnectors, useDisconnect, type Connector } from 'wagmi'
 import { Button } from '@/components/ui/button'
+import { OkxWalletIcon } from '@/components/brand/ecosystem'
 import { Identicon } from '@/components/ui/identity'
 import { Dialog, DialogContent, Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '@/components/ui/overlays'
 import { Spinner } from '@/components/ui/primitives'
@@ -72,9 +73,16 @@ export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           {shown.length ? (
             shown.map((c) => <Row key={c.uid} c={c} />)
           ) : (
-            <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-[13px] text-fg-muted">
-              No browser wallet found. Install OKX Wallet or another EIP-1193 wallet.
-            </p>
+            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-4 py-6 text-center text-[13px] text-fg-muted">
+              <OkxWalletIcon className="size-9" />
+              <p>
+                No browser wallet found. Install{' '}
+                <a href="https://web3.okx.com/download" target="_blank" rel="noreferrer" className="font-medium text-fg underline-offset-2 hover:underline">
+                  OKX Wallet
+                </a>{' '}
+                or another EIP-1193 wallet.
+              </p>
+            </div>
           )}
         </div>
         {IS_FORK && dev.length > 0 && (

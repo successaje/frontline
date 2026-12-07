@@ -2,6 +2,7 @@ import { XLAYER_MAINNET } from '@core/config.mjs'
 import { motion } from 'motion/react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
+import { XLayerMark } from '@/components/brand/ecosystem'
 import { PageHeader } from '@/components/layout/page-header'
 import { REPO } from '@/components/layout/site-shell'
 import { Address, CopyButton } from '@/components/ui/identity'
@@ -275,7 +276,9 @@ if (!ok) blockSigning(violations)`}</Code>
           </Section>
 
           <Section id="addresses" title="Addresses">
-            <p>X Layer mainnet (chain 196). TapeOut and DeWEB contracts:</p>
+            <p className="flex items-center gap-2">
+              <XLayerMark className="h-3 w-auto text-fg" title="" />X Layer mainnet (chain 196). TapeOut and DeWEB contracts:
+            </p>
             <dl className="grid gap-x-6 gap-y-3 rounded-lg border border-line bg-surface p-4 text-[13px] sm:grid-cols-[auto_1fr]">
               {(
                 [
